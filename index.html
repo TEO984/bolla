@@ -313,6 +313,7 @@
   const CH_TIMER = 'b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a';
   let device = null, chCmd = null, sessTimer = null, connesso = false, lastData = 0;
   let u = null, timer = null, meteo = null, voglio = true;
+  let lisR = NaN, lisP = NaN, vedR = NaN, vedP = NaN;
 
   let coda = Promise.resolve();
   function invia(bytes) {
@@ -391,6 +392,13 @@
     u = { r: s16(0) / 10, p: s16(2) / 10, v: u16(4) / 100, a: s16(6) / 100, soc: u16(8) / 10, vm: u16(10) / 100,
           st: dv.getUint8(12), err: dv.getUint8(13), cella: dv.getInt16(14, true) / 10, set: dv.getUint8(16), liv: dv.getUint8(17),
           modo: dv.getUint8(18), stConn: !!(fl & 1), auto: !!(fl & 2), moving: !!(fl & 4), fresco: !!(fl & 8), ora: !!(fl & 16), upd: !!(fl & 32) };
+    // livella piu' calma: media sulle ultime letture (~6 s); se cambia piu' di 1,5 gradi segue subito
+    const liscia = (prec, x) => (!isFinite(prec) || !isFinite(x) || Math.abs(x - prec) > 1.5 ? x : prec + (x - prec) * 0.2);
+    lisR = liscia(lisR, u.r); lisP = liscia(lisP, u.p);
+    // mostra solo i decimi, e cambia il valore solo se si sposta di almeno 0,15 gradi
+    const fermo = (mostrato, x) => (!isFinite(mostrato) || !isFinite(x) || Math.abs(x - mostrato) >= 0.15 ? Math.round(x * 10) / 10 : mostrato);
+    vedR = fermo(vedR, lisR); vedP = fermo(vedP, lisP);
+    u.r = vedR; u.p = vedP;
     lastData = Date.now();
     if (connesso) statoConn('Online', 'ok');
     render();
