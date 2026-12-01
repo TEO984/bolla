@@ -10,8 +10,73 @@
   "background_color": "#F4F3EF",
   "theme_color": "#0F6E56",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Accendi stufa",
+      "short_name": "Accendi stufa",
+      "url": "./?azione=accendi#stufa",
+      "icons": [
+        {
+          "src": "sc-accendi.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Spegni stufa",
+      "short_name": "Spegni stufa",
+      "url": "./?azione=spegni#stufa",
+      "icons": [
+        {
+          "src": "sc-spegni.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Livella",
+      "short_name": "Livella",
+      "url": "./#lvl",
+      "icons": [
+        {
+          "src": "sc-livella.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Batteria",
+      "short_name": "Batteria",
+      "url": "./#bat",
+      "icons": [
+        {
+          "src": "sc-batteria.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

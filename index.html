@@ -347,6 +347,22 @@
     await invia([104, Math.max(0, $('lor').selectedIndex)]);
     sessione();
     render();
+    eseguiAzione();
+  }
+  // ---- scorciatoie dell'icona: ?azione=accendi / spegni ----
+  let azione = null;
+  try { azione = new URLSearchParams(location.search).get('azione'); } catch (_) {}
+  function eseguiAzione() {
+    if (!azione) return;
+    const a = azione; azione = null;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+    if (a === 'accendi') { stufa(3, 1); avviso('Stufa: comando di accensione inviato', 'ok'); }
+    else if (a === 'spegni') { stufa(3, 0); avviso('Stufa: comando di spegnimento inviato', 'blue'); }
+  }
+  function avviso(t, cls) {
+    const b = $('alert'); b.style.display = 'flex'; b.className = 'alert ' + (cls === 'ok' ? 'blue' : cls);
+    b.innerHTML = I(P.fire, 18) + '<span>' + t + '</span>';
+    setTimeout(render, 6000);
   }
   // collega la stufa all'ESP32 finche' l'app e' aperta (rinnovo ogni 2 minuti)
   function sessione() { invia([100]); clearInterval(sessTimer); sessTimer = setInterval(() => invia([100]), 120000); }
