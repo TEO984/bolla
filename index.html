@@ -3,12 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f5c3a">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10241a" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>Bolla Osvaldo</title>
+<title>Osvaldo</title>
 <style>
-  :root { --bg:#10241a; --card:#183a28; --fg:#e8f3ec; --dim:#9fbfac; --ok:#7bd389; --warn:#f2c14e; --bad:#ef6f6c; --acc:#2e8b57; }
+  :root { --bg:#f3f6f4; --card:#ffffff; --fg:#14221a; --dim:#5d7266; --ok:#2e9e57; --warn:#d99a0b; --bad:#d64541; --acc:#2e8b57;
+         --sec:#e3ece6; --secfg:#14221a; --inset:#eef3f0; --line:#c9d6ce; --body:#dfe8e2; --bodyline:#8aa596; --ombra:0 1px 3px rgba(0,0,0,.08); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10241a; --card:#183a28; --fg:#e8f3ec; --dim:#9fbfac; --ok:#7bd389; --warn:#f2c14e; --bad:#ef6f6c; --acc:#2e8b57;
+            --sec:#2a4d3a; --secfg:#e8f3ec; --inset:#10241a; --line:#2a4d3a; --body:#22483a; --bodyline:#5f8c74; --ombra:none; }
+  }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.35 system-ui,-apple-system,Roboto,sans-serif; padding:env(safe-area-inset-top) 12px 24px; }
   header { display:flex; align-items:center; justify-content:space-between; padding:12px 2px; }
@@ -16,10 +23,10 @@
   #stato { font-size:14px; color:var(--dim); display:flex; align-items:center; gap:6px; }
   .dot { width:10px; height:10px; border-radius:50%; background:var(--bad); display:inline-block; }
   .dot.on { background:var(--ok); } .dot.wait { background:var(--warn); }
-  .card { background:var(--card); border-radius:16px; padding:14px; margin:10px 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; margin:10px 0; box-shadow:var(--ombra); }
   .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; display:flex; justify-content:space-between; }
   button { background:var(--acc); color:#fff; border:0; border-radius:12px; padding:12px 14px; font-size:16px; font-weight:600; }
-  button.sec { background:#2a4d3a; } button.red { background:#a33b39; }
+  button.sec { background:var(--sec); color:var(--secfg); } button.red { background:#a33b39; }
   button:disabled { opacity:.4; }
   #btnCollega { width:100%; padding:16px; font-size:18px; margin-top:6px; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -29,7 +36,7 @@
   svg text { fill:var(--dim); font-size:11px; }
   .gradi { display:flex; justify-content:space-around; text-align:center; }
   .ruote { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; text-align:center; font-size:14px; }
-  .ruota { background:#10241a; border-radius:10px; padding:6px; }
+  .ruota { background:var(--inset); border-radius:10px; padding:6px; }
   .ruota b { display:block; font-size:18px; }
   .row { display:flex; gap:8px; margin-top:10px; } .row > * { flex:1; }
   .temp { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:10px; }
@@ -37,9 +44,19 @@
   .temp .v { min-width:90px; text-align:center; }
   #err { color:var(--bad); font-weight:700; }
   details { margin-top:8px; color:var(--dim); } summary { padding:6px 0; }
-  select, input { background:#10241a; color:var(--fg); border:1px solid #2a4d3a; border-radius:8px; padding:8px; font-size:16px; width:100%; }
+  select, input { background:var(--inset); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:16px; width:100%; }
   .nota { font-size:12px; color:var(--dim); margin-top:6px; }
   .mov { color:var(--warn); font-size:13px; text-align:center; min-height:18px; }
+  .viste { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; text-align:center; }
+  .viste svg { width:100%; height:auto; }
+  .corpo { fill:var(--body); stroke:var(--bodyline); stroke-width:2; }
+  .vetro { fill:var(--inset); stroke:var(--bodyline); stroke-width:1.5; }
+  .gomma { fill:var(--fg); }
+  .suolo { stroke:var(--dim); stroke-width:2; stroke-dasharray:4 4; }
+  .tacca { fill:none; stroke:var(--line); stroke-width:1; }
+  .scritta { fill:var(--dim); font-size:11px; font-family:system-ui,sans-serif; }
+  .tubo { fill:var(--inset); stroke:var(--bodyline); stroke-width:1.5; }
+  .cm { fill:var(--fg); font-size:13px; font-weight:700; font-family:system-ui,sans-serif; }
 </style>
 </head>
 <body>
@@ -51,32 +68,52 @@
 <button id="btnCollega">Collega</button>
 
 <div class="card">
-  <h2><span>Livella</span><span id="movTxt"></span></h2>
-  <div id="bollaBox">
-    <svg id="bolla" width="220" height="220" viewBox="-110 -110 220 220">
-      <circle r="100" fill="#10241a" stroke="#2a4d3a" stroke-width="2"/>
-      <circle r="66" fill="none" stroke="#2a4d3a" stroke-width="1"/>
-      <circle r="33" fill="none" stroke="#2a4d3a" stroke-width="1"/>
-      <line x1="-100" y1="0" x2="100" y2="0" stroke="#2a4d3a"/>
-      <line x1="0" y1="-100" x2="0" y2="100" stroke="#2a4d3a"/>
-      <circle r="8" fill="none" stroke="#7bd389" stroke-width="2"/>
-      <text x="0" y="-88" text-anchor="middle">MUSO</text>
-      <text x="-92" y="4" text-anchor="start">SX</text>
-      <text x="92" y="4" text-anchor="end">DX</text>
-      <circle id="bol" r="14" fill="#7bd389" opacity=".9"/>
-    </svg>
+  <h2><span>Livella</span><span id="livOk"></span></h2>
+  <div class="viste">
+    <div>
+      <svg viewBox="-80 -45 160 70">
+        <line class="suolo" x1="-78" y1="18" x2="78" y2="18"/>
+        <g id="lato">
+          <!-- vista laterale: muso a destra -->
+          <path class="corpo" d="M-62,10 L-62,-32 Q-62,-38 -56,-38 L28,-38 Q34,-38 34,-30 L34,-22 L50,-22 Q56,-21 58,-14 L62,-2 L62,10 Z"/>
+          <path class="vetro" d="M36,-20 L49,-20 L55,-6 L36,-6 Z"/>
+          <rect class="vetro" x="-50" y="-28" width="22" height="12" rx="2"/>
+          <rect class="vetro" x="-15" y="-28" width="28" height="12" rx="2"/>
+          <circle class="gomma" cx="-40" cy="11" r="7"/><circle class="gomma" cx="42" cy="11" r="7"/>
+        </g>
+      </svg>
+      <svg viewBox="-80 -12 160 24"><rect class="tubo" x="-70" y="-9" width="140" height="18" rx="9"/>
+        <line class="tacca" x1="-12" y1="-9" x2="-12" y2="9"/><line class="tacca" x1="12" y1="-9" x2="12" y2="9"/>
+        <ellipse id="bolP" rx="10" ry="6" fill="var(--ok)"/></svg>
+      <div class="lab">Longitudinale</div><div class="v" id="pitch">--</div>
+    </div>
+    <div>
+      <svg viewBox="-80 -45 160 70">
+        <line class="suolo" x1="-78" y1="18" x2="78" y2="18"/>
+        <g id="retro">
+          <!-- vista da dietro: destra del camper a destra -->
+          <rect class="corpo" x="-40" y="-38" width="80" height="48" rx="6"/>
+          <rect class="vetro" x="-22" y="-30" width="44" height="18" rx="2"/>
+          <rect x="-36" y="-4" width="8" height="5" rx="1" fill="var(--bad)"/>
+          <rect x="28" y="-4" width="8" height="5" rx="1" fill="var(--bad)"/>
+          <rect class="gomma" x="-38" y="6" width="12" height="12" rx="3"/>
+          <rect class="gomma" x="26" y="6" width="12" height="12" rx="3"/>
+        </g>
+      </svg>
+      <svg viewBox="-80 -12 160 24"><rect class="tubo" x="-70" y="-9" width="140" height="18" rx="9"/>
+        <line class="tacca" x1="-12" y1="-9" x2="-12" y2="9"/><line class="tacca" x1="12" y1="-9" x2="12" y2="9"/>
+        <ellipse id="bolR" rx="10" ry="6" fill="var(--ok)"/></svg>
+      <div class="lab">Laterale</div><div class="v" id="roll">--</div>
+    </div>
   </div>
-  <div class="gradi">
-    <div><div class="lab">Laterale</div><div class="v" id="roll">--</div></div>
-    <div><div class="lab">Longitudinale</div><div class="v" id="pitch">--</div></div>
-  </div>
+  <div class="mov" id="movTxt"></div>
   <div class="ruote">
-    <div class="ruota">Ant. sinistra<b id="r_as">--</b></div>
-    <div class="ruota">Ant. destra<b id="r_ad">--</b></div>
-    <div class="ruota">Post. sinistra<b id="r_ps">--</b></div>
-    <div class="ruota">Post. destra<b id="r_pd">--</b></div>
+    <div class="ruota">Ant. sinistra<b id="t_as">--</b></div>
+    <div class="ruota">Ant. destra<b id="t_ad">--</b></div>
+    <div class="ruota">Post. sinistra<b id="t_ps">--</b></div>
+    <div class="ruota">Post. destra<b id="t_pd">--</b></div>
   </div>
-  <div class="nota">Centimetri da alzare per ogni ruota (0 = la ruota più alta).</div>
+  <div class="nota">Centimetri da alzare sotto ogni ruota (0 = la ruota più alta). I disegni esagerano l'inclinazione per vederla meglio.</div>
   <details>
     <summary>Impostazioni livella</summary>
     <div class="row"><button class="sec" id="btnZero">Imposta zero</button></div>
@@ -294,23 +331,29 @@ function disegna() {
   // livella
   $('roll').textContent = u.roll === null ? '--' : f(u.roll, 1) + '°';
   $('pitch').textContent = u.pitch === null ? '--' : f(u.pitch, 1) + '°';
-  $('movTxt').textContent = (u.fl & 4) ? 'in movimento' : '';
+  $('movTxt').textContent = (u.fl & 4) ? 'In movimento: tengo l\'ultima misura da fermo' : '';
   if (u.roll !== null && u.pitch !== null) {
-    // la bolla va verso il lato alto: pende a destra (roll>0) -> bolla a sinistra
-    const k = 100 / 5; // 5 gradi = bordo
-    let x = -u.roll * k, y = u.pitch * k;
-    const r = Math.hypot(x, y); if (r > 92) { x *= 92 / r; y *= 92 / r; }
-    $('bol').setAttribute('cx', x.toFixed(1)); $('bol').setAttribute('cy', y.toFixed(1));
+    // bolla verso il lato alto: pende a destra (roll>0) -> bolla a sinistra; muso basso (pitch>0) -> bolla indietro
+    // tubi a bolla: la bolla va verso il lato alto (5 gradi = fondo del tubo)
+    const col = g => Math.abs(g) < 0.5 ? 'var(--ok)' : (Math.abs(g) < 1.5 ? 'var(--warn)' : 'var(--bad)');
+    const pos = g => Math.max(-58, Math.min(58, g * 11.6));
+    $('bolP').setAttribute('cx', (-pos(u.pitch)).toFixed(1));
+    $('bolR').setAttribute('cx', (-pos(u.roll)).toFixed(1));  // destra bassa (roll>0) -> bolla a sinistra
+    $('bolP').setAttribute('fill', col(u.pitch)); $('bolR').setAttribute('fill', col(u.roll));
     const ok = Math.abs(u.roll) < 0.5 && Math.abs(u.pitch) < 0.5;
-    $('bol').setAttribute('fill', ok ? '#7bd389' : (Math.abs(u.roll) < 1.5 && Math.abs(u.pitch) < 1.5 ? '#f2c14e' : '#ef6f6c'));
-    // centimetri per ruota (altezza relativa, poi alza tutte fino alla più alta)
+    $('livOk').textContent = ok ? 'in piano ✓' : '';
+    // viste laterali (inclinazione x3 per vederla bene, massimo 20 gradi)
+    const vis = g => Math.max(-20, Math.min(20, g * 3));
+    $('lato').setAttribute('transform', 'rotate(' + vis(u.pitch).toFixed(1) + ' 0 18)');
+    $('retro').setAttribute('transform', 'rotate(' + vis(u.roll).toFixed(1) + ' 0 18)');
+    // centimetri per ruota
     const P = +$('passo').value || 370, C = +$('carr').value || 180;
     const tr = Math.tan(u.roll * Math.PI / 180), tp = Math.tan(u.pitch * Math.PI / 180);
-    // roll>0 = destra più bassa; pitch>0 = muso più basso
-    const h = { as: (C / 2) * tr + (P / 2) * -tp, ad: -(C / 2) * tr + (P / 2) * -tp,
-                ps: (C / 2) * tr - (P / 2) * -tp, pd: -(C / 2) * tr - (P / 2) * -tp };
+    // roll>0 = destra piu' bassa; pitch>0 = muso piu' basso
+    const h = { as: (C / 2) * tr - (P / 2) * tp, ad: -(C / 2) * tr - (P / 2) * tp,
+                ps: (C / 2) * tr + (P / 2) * tp, pd: -(C / 2) * tr + (P / 2) * tp };
     const max = Math.max(h.as, h.ad, h.ps, h.pd);
-    for (const k2 of ['as', 'ad', 'ps', 'pd']) $('r_' + k2).textContent = (max - h[k2]).toFixed(1) + ' cm';
+    for (const k2 of ['as', 'ad', 'ps', 'pd']) $('t_' + k2).textContent = (max - h[k2]).toFixed(1) + ' cm';
   }
   // batteria
   $('soc').textContent = f(u.soc, 0); $('vs').textContent = f(u.vs, 2);
