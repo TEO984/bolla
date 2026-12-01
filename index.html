@@ -354,6 +354,7 @@
     chCmd = null; connesso = false; clearInterval(sessTimer);
     statoConn('Offline', 'bad'); render();
     if (voglio && device && !document.hidden) setTimeout(() => riprova(), 1500);
+    else if (!document.hidden) $('bleBtn').style.display = '';
   }
   async function riprova(n) {
     for (let i = 0; i < (n || 5) && voglio; i++) {
@@ -371,17 +372,47 @@
   $('bleBtn').onclick = scegli;
   $('conn').onclick = () => { if (!connesso) scegli(); };
   // all'apertura si ricollega da solo all'ultimo ESP32 usato (se Chrome lo permette)
+  // Android: prima "ascolta" l'ESP32 (watchAdvertisements), appena lo sente si collega
+  let ascolto = null;
   async function autoCollega() {
-    statoConn('Offline', 'bad');
-    if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
-    try { const d = await navigator.bluetooth.getDevices(); if (d.length) { device = d[0]; $('bleBtn').style.display = 'none'; await riprova(8); } } catch (e) { console.warn(e); }
+    if (connesso) return;
+    statoConn('Cerco Osvaldo…', 'warn');
+    if (!navigator.bluetooth || !navigator.bluetooth.getDevices) { statoConn('Offline', 'bad'); $('bleBtn').style.display = ''; return; }
+    try {
+      const d = await navigator.bluetooth.getDevices();
+      if (!d.length) { statoConn('Offline', 'bad'); $('bleBtn').style.display = ''; return; }
+      device = d[0]; voglio = true; $('bleBtn').style.display = 'none';
+      if (device.watchAdvertisements) {
+        if (ascolto) { try { ascolto.abort(); } catch (_) {} }
+        ascolto = new AbortController();
+        let fatto = false;
+        const sentito = async () => {
+          if (fatto) return; fatto = true;
+          try { ascolto.abort(); } catch (_) {}
+          await riprova(4);
+        };
+        device.addEventListener('advertisementreceived', sentito, { once: true });
+        await device.watchAdvertisements({ signal: ascolto.signal });
+        // se in 12 secondi non lo sente, prova comunque a collegarsi
+        setTimeout(() => { if (!fatto) sentito(); }, 12000);
+      } else {
+        await riprova(6);
+      }
+    } catch (e) { console.warn(e); await riprova(3); }
   }
   // app in background: libera la stufa per la sua app
+  // app chiusa o in background: libera la stufa e chiude il Bluetooth (via anche la notifica di Chrome)
+  function chiudi() {
+    clearInterval(sessTimer);
+    if (!device || !device.gatt.connected) return;
+    voglio = false;
+    invia([101]).then(() => { try { device.gatt.disconnect(); } catch (_) {} });
+  }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (chCmd) invia([101]); clearInterval(sessTimer); }
-    else if (chCmd) sessione();
-    else if (device && voglio) riprova();
+    if (document.hidden) chiudi();
+    else { voglio = true; if (connesso) sessione(); else autoCollega(); }
   });
+  window.addEventListener('pagehide', chiudi);
   $('i_scol').onclick = () => { voglio = false; if (chCmd) invia([101]); setTimeout(() => { try { device && device.gatt.disconnect(); } catch (_) {} }, 300); $('bleBtn').style.display = ''; };
 
   function leggi(dv) {
