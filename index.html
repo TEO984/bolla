@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Bolla Osvaldo</title>
+<style>
+  :root { --bg:#10241a; --card:#183a28; --fg:#e8f3ec; --dim:#9fbfac; --ok:#7bd389; --warn:#f2c14e; --bad:#ef6f6c; --acc:#2e8b57; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.35 system-ui,-apple-system,Roboto,sans-serif; padding:env(safe-area-inset-top) 12px 24px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:12px 2px; }
+  h1 { font-size:20px; margin:0; }
+  #stato { font-size:14px; color:var(--dim); display:flex; align-items:center; gap:6px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--bad); display:inline-block; }
+  .dot.on { background:var(--ok); } .dot.wait { background:var(--warn); }
+  .card { background:var(--card); border-radius:16px; padding:14px; margin:10px 0; }
+  .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; display:flex; justify-content:space-between; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:12px; padding:12px 14px; font-size:16px; font-weight:600; }
+  button.sec { background:#2a4d3a; } button.red { background:#a33b39; }
+  button:disabled { opacity:.4; }
+  #btnCollega { width:100%; padding:16px; font-size:18px; margin-top:6px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .v { font-size:26px; font-weight:700; } .u { font-size:14px; color:var(--dim); margin-left:2px; }
+  .lab { font-size:12px; color:var(--dim); }
+  #bollaBox { display:flex; justify-content:center; margin:4px 0 8px; }
+  svg text { fill:var(--dim); font-size:11px; }
+  .gradi { display:flex; justify-content:space-around; text-align:center; }
+  .ruote { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; text-align:center; font-size:14px; }
+  .ruota { background:#10241a; border-radius:10px; padding:6px; }
+  .ruota b { display:block; font-size:18px; }
+  .row { display:flex; gap:8px; margin-top:10px; } .row > * { flex:1; }
+  .temp { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:10px; }
+  .temp button { width:56px; height:56px; font-size:26px; border-radius:50%; padding:0; }
+  .temp .v { min-width:90px; text-align:center; }
+  #err { color:var(--bad); font-weight:700; }
+  details { margin-top:8px; color:var(--dim); } summary { padding:6px 0; }
+  select, input { background:#10241a; color:var(--fg); border:1px solid #2a4d3a; border-radius:8px; padding:8px; font-size:16px; width:100%; }
+  .nota { font-size:12px; color:var(--dim); margin-top:6px; }
+  .mov { color:var(--warn); font-size:13px; text-align:center; min-height:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚐 Osvaldo</h1>
+  <div id="stato"><span class="dot" id="dot"></span><span id="statoTxt">Non collegato</span></div>
+</header>
+
+<button id="btnCollega">Collega</button>
+
+<div class="card">
+  <h2><span>Livella</span><span id="movTxt"></span></h2>
+  <div id="bollaBox">
+    <svg id="bolla" width="220" height="220" viewBox="-110 -110 220 220">
+      <circle r="100" fill="#10241a" stroke="#2a4d3a" stroke-width="2"/>
+      <circle r="66" fill="none" stroke="#2a4d3a" stroke-width="1"/>
+      <circle r="33" fill="none" stroke="#2a4d3a" stroke-width="1"/>
+      <line x1="-100" y1="0" x2="100" y2="0" stroke="#2a4d3a"/>
+      <line x1="0" y1="-100" x2="0" y2="100" stroke="#2a4d3a"/>
+      <circle r="8" fill="none" stroke="#7bd389" stroke-width="2"/>
+      <text x="0" y="-88" text-anchor="middle">MUSO</text>
+      <text x="-92" y="4" text-anchor="start">SX</text>
+      <text x="92" y="4" text-anchor="end">DX</text>
+      <circle id="bol" r="14" fill="#7bd389" opacity=".9"/>
+    </svg>
+  </div>
+  <div class="gradi">
+    <div><div class="lab">Laterale</div><div class="v" id="roll">--</div></div>
+    <div><div class="lab">Longitudinale</div><div class="v" id="pitch">--</div></div>
+  </div>
+  <div class="ruote">
+    <div class="ruota">Ant. sinistra<b id="r_as">--</b></div>
+    <div class="ruota">Ant. destra<b id="r_ad">--</b></div>
+    <div class="ruota">Post. sinistra<b id="r_ps">--</b></div>
+    <div class="ruota">Post. destra<b id="r_pd">--</b></div>
+  </div>
+  <div class="nota">Centimetri da alzare per ogni ruota (0 = la ruota più alta).</div>
+  <details>
+    <summary>Impostazioni livella</summary>
+    <div class="row"><button class="sec" id="btnZero">Imposta zero</button></div>
+    <div class="nota">Solo con Osvaldo perfettamente in piano.</div>
+    <div class="row">
+      <label>Orientamento sensore
+        <select id="orient">
+          <option value="0">X avanti</option><option value="1">X indietro</option>
+          <option value="2">Y avanti</option><option value="3">Y indietro</option>
+          <option value="4">Z avanti</option><option value="5">Z indietro</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Passo (cm)<input type="number" id="passo" inputmode="numeric"></label>
+      <label>Carreggiata (cm)<input type="number" id="carr" inputmode="numeric"></label>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <h2><span>Batteria servizi</span><span id="dir"></span></h2>
+  <div class="grid">
+    <div><div class="lab">Carica</div><span class="v" id="soc">--</span><span class="u">%</span></div>
+    <div><div class="lab">Tensione</div><span class="v" id="vs">--</span><span class="u">V</span></div>
+    <div><div class="lab">Corrente</div><span class="v" id="as">--</span><span class="u">A</span></div>
+    <div><div class="lab">Potenza</div><span class="v" id="ws">--</span><span class="u">W</span></div>
+  </div>
+  <div class="row"><div><div class="lab">Batteria motore</div><span class="v" id="vm">--</span><span class="u">V</span></div></div>
+</div>
+
+<div class="card">
+  <h2><span>Riscaldamento</span><span id="stufaConn">—</span></h2>
+  <div class="grid">
+    <div><div class="lab">Stato</div><div class="v" id="stStato" style="font-size:20px">--</div></div>
+    <div><div class="lab">Cellula</div><span class="v" id="stCella">--</span><span class="u">°C</span></div>
+  </div>
+  <div id="err"></div>
+  <div class="temp">
+    <button class="sec" id="meno">−</button>
+    <div><div class="lab" id="setLab" style="text-align:center">Impostata</div><div class="v" id="stSet">--</div></div>
+    <button class="sec" id="piu">+</button>
+  </div>
+  <div class="row">
+    <button id="btnOn">Accendi</button>
+    <button class="red" id="btnOff">Spegni</button>
+  </div>
+  <div class="row">
+    <button class="sec" id="btnModo">Modo: --</button>
+    <button class="sec" id="btnAuto">Auto: --</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span>Timer accensione</span><span id="tmStato">—</span></h2>
+  <div class="row">
+    <label>Ora<input type="time" id="tmOra"></label>
+    <label>Temperatura<select id="tmTemp"></select></label>
+  </div>
+  <div class="row">
+    <label>Spegni dopo<select id="tmDur">
+      <option value="0">mai</option><option value="30">30 min</option><option value="60">1 ora</option>
+      <option value="90">1 ora e 30</option><option value="120">2 ore</option><option value="180">3 ore</option>
+      <option value="240">4 ore</option><option value="360">6 ore</option><option value="480">8 ore</option>
+    </select></label>
+  </div>
+  <div class="row">
+    <button id="tmAttiva">Attiva timer</button>
+    <button class="sec" id="tmDisattiva">Disattiva</button>
+  </div>
+  <div class="nota" id="tmNota">Si accende una volta sola, poi il timer si disattiva.</div>
+</div>
+
+<div class="card">
+  <h2><span>Aggiornamento ESP32</span><span id="updStato"></span></h2>
+  <button class="sec" id="btnUpd" style="width:100%">Modo aggiornamento (10 minuti)</button>
+  <div class="nota">Accende il Wi-Fi <b>esp-bolla-update</b> (password <b>osvaldo1996</b>). Collegati e apri
+    <b>http://192.168.4.1</b>, poi carica il file .bin (formato OTA). Dopo 10 minuti si spegne da solo.</div>
+</div>
+
+<script>
+const SVC = 'b011a000-0e5a-4d1d-9a6e-0a5a1d0b011a';
+const CH_DATI = 'b011a001-0e5a-4d1d-9a6e-0a5a1d0b011a';
+const CH_CMD  = 'b011a002-0e5a-4d1d-9a6e-0a5a1d0b011a';
+const CH_TIMER = 'b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a';
+const FASI = ['Avvio','Autotest','Accensione','In funzione','Spegnimento','Spenta'];
+const $ = id => document.getElementById(id);
+
+let device = null, chCmd = null, ultimo = null, sessTimer = null, voglioCollegato = true;
+let setLocale = null, setLocaleT = 0;
+
+// ---------- impostazioni salvate ----------
+const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+$('passo').value = ls('passo', '370'); $('carr').value = ls('carr', '180');
+$('orient').value = ls('orient', '0');
+$('passo').onchange = () => { lsSet('passo', $('passo').value); disegna(); };
+$('carr').onchange = () => { lsSet('carr', $('carr').value); disegna(); };
+
+function stato(txt, cls) { $('statoTxt').textContent = txt; $('dot').className = 'dot ' + (cls || ''); }
+
+// ---------- comandi ----------
+let coda = Promise.resolve();
+function invia(bytes) {
+  coda = coda.then(async () => {
+    if (!chCmd) return;
+    try { await chCmd.writeValue(new Uint8Array(bytes)); } catch (e) { console.warn('scrittura', e); }
+  });
+  return coda;
+}
+const stufa = (cmd, v) => invia([cmd, v & 255, (v >> 8) & 255]);
+
+// ---------- collegamento ----------
+async function collega(dev) {
+  device = dev;
+  device.removeEventListener('gattserverdisconnected', persa);
+  device.addEventListener('gattserverdisconnected', persa);
+  stato('Collegamento…', 'wait');
+  const srv = await device.gatt.connect();
+  const svc = await srv.getPrimaryService(SVC);
+  const chDati = await svc.getCharacteristic(CH_DATI);
+  chCmd = await svc.getCharacteristic(CH_CMD);
+  chDati.addEventListener('characteristicvaluechanged', e => leggi(e.target.value));
+  await chDati.startNotifications();
+  try {
+    const chTimer = await svc.getCharacteristic(CH_TIMER);
+    chTimer.addEventListener('characteristicvaluechanged', e => leggiTimer(e.target.value));
+    await chTimer.startNotifications();
+    leggiTimer(await chTimer.readValue());
+  } catch (e) { console.warn('timer', e); }
+  stato('Collegato', 'on');
+  $('btnCollega').style.display = 'none';
+  // ora del telefono (secondi locali) e orientamento
+  const ora = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
+  await invia([103, ora & 255, (ora >> 8) & 255, (ora >> 16) & 255, (ora >>> 24) & 255]);
+  await invia([104, +$('orient').value]);
+  avviaSessioneStufa();
+}
+
+function avviaSessioneStufa() {
+  invia([100]);
+  clearInterval(sessTimer);
+  sessTimer = setInterval(() => invia([100]), 120000);
+}
+
+function persa() {
+  chCmd = null; clearInterval(sessTimer);
+  stato('Scollegato', '');
+  if (voglioCollegato && device) { setTimeout(() => riprova(), 1500); }
+  else $('btnCollega').style.display = '';
+}
+
+async function riprova(tentativi = 5) {
+  for (let i = 0; i < tentativi && voglioCollegato; i++) {
+    try { await collega(device); return; } catch (e) { stato('Riprovo…', 'wait'); await new Promise(r => setTimeout(r, 2000)); }
+  }
+  stato('Non trovato', ''); $('btnCollega').style.display = '';
+}
+
+$('btnCollega').onclick = async () => {
+  if (!navigator.bluetooth) { alert('Apri la pagina con Chrome su Android: questo browser non ha il Bluetooth web.'); return; }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }], optionalServices: [SVC] });
+    voglioCollegato = true;
+    await collega(dev);
+  } catch (e) { if (e.name !== 'NotFoundError') stato('Errore: ' + e.message, ''); }
+};
+
+// All'apertura: si ricollega da solo all'ultimo ESP usato (se Chrome lo permette)
+async function autoCollega() {
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  try {
+    const devs = await navigator.bluetooth.getDevices();
+    if (!devs.length) return;
+    device = devs[0];
+    stato('Cerco esp-bolla…', 'wait');
+    await riprova(8);
+  } catch (e) { console.warn(e); }
+}
+
+// Pagina chiusa / in background: libera la stufa per la sua app
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (chCmd) invia([101]);
+    clearInterval(sessTimer);
+  } else if (chCmd) {
+    avviaSessioneStufa();
+  } else if (device && voglioCollegato) {
+    riprova();
+  }
+});
+
+// ---------- dati ricevuti ----------
+function leggi(dv) {
+  if (dv.byteLength < 20) return;
+  const s16 = i => { const v = dv.getInt16(i, true); return v === 0x7FFF ? null : v; };
+  const u16 = i => { const v = dv.getUint16(i, true); return v === 0xFFFF ? null : v; };
+  ultimo = {
+    roll: s16(0) === null ? null : s16(0) / 10,
+    pitch: s16(2) === null ? null : s16(2) / 10,
+    vs: u16(4) === null ? null : u16(4) / 100,
+    as: s16(6) === null ? null : s16(6) / 100,
+    soc: u16(8) === null ? null : u16(8) / 10,
+    vm: u16(10) === null ? null : u16(10) / 100,
+    st: dv.getUint8(12), err: dv.getUint8(13), cella: dv.getInt16(14, true) / 10,
+    set: dv.getUint8(16), liv: dv.getUint8(17), modo: dv.getUint8(18), fl: dv.getUint8(19)
+  };
+  disegna();
+}
+
+const f = (v, d) => v === null || v === undefined ? '--' : v.toFixed(d);
+
+function disegna() {
+  const u = ultimo; if (!u) return;
+  // livella
+  $('roll').textContent = u.roll === null ? '--' : f(u.roll, 1) + '°';
+  $('pitch').textContent = u.pitch === null ? '--' : f(u.pitch, 1) + '°';
+  $('movTxt').textContent = (u.fl & 4) ? 'in movimento' : '';
+  if (u.roll !== null && u.pitch !== null) {
+    // la bolla va verso il lato alto: pende a destra (roll>0) -> bolla a sinistra
+    const k = 100 / 5; // 5 gradi = bordo
+    let x = -u.roll * k, y = u.pitch * k;
+    const r = Math.hypot(x, y); if (r > 92) { x *= 92 / r; y *= 92 / r; }
+    $('bol').setAttribute('cx', x.toFixed(1)); $('bol').setAttribute('cy', y.toFixed(1));
+    const ok = Math.abs(u.roll) < 0.5 && Math.abs(u.pitch) < 0.5;
+    $('bol').setAttribute('fill', ok ? '#7bd389' : (Math.abs(u.roll) < 1.5 && Math.abs(u.pitch) < 1.5 ? '#f2c14e' : '#ef6f6c'));
+    // centimetri per ruota (altezza relativa, poi alza tutte fino alla più alta)
+    const P = +$('passo').value || 370, C = +$('carr').value || 180;
+    const tr = Math.tan(u.roll * Math.PI / 180), tp = Math.tan(u.pitch * Math.PI / 180);
+    // roll>0 = destra più bassa; pitch>0 = muso più basso
+    const h = { as: (C / 2) * tr + (P / 2) * -tp, ad: -(C / 2) * tr + (P / 2) * -tp,
+                ps: (C / 2) * tr - (P / 2) * -tp, pd: -(C / 2) * tr - (P / 2) * -tp };
+    const max = Math.max(h.as, h.ad, h.ps, h.pd);
+    for (const k2 of ['as', 'ad', 'ps', 'pd']) $('r_' + k2).textContent = (max - h[k2]).toFixed(1) + ' cm';
+  }
+  // batteria
+  $('soc').textContent = f(u.soc, 0); $('vs').textContent = f(u.vs, 2);
+  $('as').textContent = f(u.as, 1);
+  $('ws').textContent = (u.vs !== null && u.as !== null) ? Math.round(u.vs * u.as) : '--';
+  $('vm').textContent = f(u.vm, 2);
+  $('dir').textContent = u.as === null ? '' : (u.as > 0.2 ? 'in carica' : (u.as < -0.2 ? 'in consumo' : ''));
+  // stufa
+  const conn = (u.fl & 1) !== 0, fresco = (u.fl & 8) !== 0;
+  $('stufaConn').textContent = conn ? (fresco ? 'collegata' : 'collego…') : 'non collegata';
+  $('stStato').textContent = fresco ? (FASI[u.st] || ('Fase ' + u.st)) : '--';
+  $('stCella').textContent = fresco ? f(u.cella, 1) : '--';
+  $('err').textContent = fresco && u.err ? ('ERRORE E' + u.err) : '';
+  const termo = u.modo === 2;
+  $('setLab').textContent = termo ? 'Temperatura' : 'Livello';
+  const set = (setLocale !== null && Date.now() - setLocaleT < 6000) ? setLocale : u.set;
+  $('stSet').textContent = fresco ? (termo ? set + '°' : set) : '--';
+  $('btnModo').textContent = 'Modo: ' + (fresco ? (termo ? 'temperatura' : 'livello') : '--');
+  $('btnAuto').textContent = 'Auto: ' + (fresco ? ((u.fl & 2) ? 'sì' : 'no') : '--');
+  $('updStato').textContent = (u.fl & 32) ? 'Wi-Fi acceso' : '';
+  $('tmNota').textContent = (u.fl & 16) ? 'Si accende una volta sola, poi il timer si disattiva.'
+    : 'L\'ESP32 non ha ancora l\'ora: riapri l\'app per dargliela.';
+}
+
+// ---------- timer ----------
+for (let t = 8; t <= 36; t++) $('tmTemp').insertAdjacentHTML('beforeend', `<option value="${t}">${t}°</option>`);
+let timer = null;
+function leggiTimer(dv) {
+  if (dv.byteLength < 6) return;
+  timer = { on: dv.getUint8(0) === 1, h: dv.getUint8(1), m: dv.getUint8(2), t: dv.getUint8(3), d: dv.getUint16(4, true) };
+  $('tmOra').value = String(timer.h).padStart(2, '0') + ':' + String(timer.m).padStart(2, '0');
+  $('tmTemp').value = timer.t;
+  if (![...$('tmDur').options].some(o => +o.value === timer.d))
+    $('tmDur').insertAdjacentHTML('beforeend', `<option value="${timer.d}">${timer.d} min</option>`);
+  $('tmDur').value = timer.d;
+  $('tmStato').textContent = timer.on ? 'attivo alle ' + $('tmOra').value : 'spento';
+}
+function salvaTimer(on) {
+  const [h, m] = ($('tmOra').value || '07:00').split(':').map(Number);
+  const d = +$('tmDur').value;
+  invia([105, on ? 1 : 0, h, m, +$('tmTemp').value, d & 255, (d >> 8) & 255]);
+}
+$('tmAttiva').onclick = () => salvaTimer(true);
+$('tmDisattiva').onclick = () => salvaTimer(false);
+$('btnUpd').onclick = () => { if (confirm('Accendo il Wi-Fi di aggiornamento per 10 minuti?')) invia([106]); };
+
+// ---------- pulsanti stufa ----------
+$('btnOn').onclick = () => stufa(3, 1);
+$('btnOff').onclick = () => stufa(3, 0);
+function cambiaSet(d) {
+  if (!ultimo) return;
+  const termo = ultimo.modo === 2;
+  const base = (setLocale !== null && Date.now() - setLocaleT < 6000) ? setLocale : ultimo.set;
+  const v = Math.max(termo ? 8 : 1, Math.min(termo ? 36 : 10, base + d));
+  setLocale = v; setLocaleT = Date.now(); disegna();
+  stufa(4, v);
+}
+$('piu').onclick = () => cambiaSet(1);
+$('meno').onclick = () => cambiaSet(-1);
+$('btnModo').onclick = () => { if (ultimo) stufa(2, ultimo.modo === 2 ? 1 : 2); };
+$('btnAuto').onclick = () => { if (ultimo) stufa(18, (ultimo.fl & 2) ? 0 : 1); };
+
+// ---------- livella ----------
+$('btnZero').onclick = () => { if (confirm('Osvaldo è perfettamente in piano? Imposto lo zero della livella.')) invia([102]); };
+$('orient').onchange = () => { lsSet('orient', $('orient').value); invia([104, +$('orient').value]); };
+
+autoCollega();
+</script>
+</body>
+</html>

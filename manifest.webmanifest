@@ -1,0 +1,11 @@
+{
+  "name": "Bolla Osvaldo",
+  "short_name": "Bolla",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10241a",
+  "theme_color": "#1f5c3a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
