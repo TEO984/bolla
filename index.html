@@ -2,425 +2,746 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10241a" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F3EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
+<meta name="application-name" content="Osvaldo">
+<meta name="apple-mobile-web-app-title" content="Osvaldo">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Osvaldo</title>
 <style>
-  :root { --bg:#f3f6f4; --card:#ffffff; --fg:#14221a; --dim:#5d7266; --ok:#2e9e57; --warn:#d99a0b; --bad:#d64541; --acc:#2e8b57;
-         --sec:#e3ece6; --secfg:#14221a; --inset:#eef3f0; --line:#c9d6ce; --body:#dfe8e2; --bodyline:#8aa596; --ombra:0 1px 3px rgba(0,0,0,.08); }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#10241a; --card:#183a28; --fg:#e8f3ec; --dim:#9fbfac; --ok:#7bd389; --warn:#f2c14e; --bad:#ef6f6c; --acc:#2e8b57;
-            --sec:#2a4d3a; --secfg:#e8f3ec; --inset:#10241a; --line:#2a4d3a; --body:#22483a; --bodyline:#5f8c74; --ombra:none; }
-  }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.35 system-ui,-apple-system,Roboto,sans-serif; padding:env(safe-area-inset-top) 12px 24px; }
-  header { display:flex; align-items:center; justify-content:space-between; padding:12px 2px; }
-  h1 { font-size:20px; margin:0; }
-  #stato { font-size:14px; color:var(--dim); display:flex; align-items:center; gap:6px; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--bad); display:inline-block; }
-  .dot.on { background:var(--ok); } .dot.wait { background:var(--warn); }
-  .card { background:var(--card); border-radius:16px; padding:14px; margin:10px 0; box-shadow:var(--ombra); }
-  .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; display:flex; justify-content:space-between; }
-  button { background:var(--acc); color:#fff; border:0; border-radius:12px; padding:12px 14px; font-size:16px; font-weight:600; }
-  button.sec { background:var(--sec); color:var(--secfg); } button.red { background:#a33b39; }
-  button:disabled { opacity:.4; }
-  #btnCollega { width:100%; padding:16px; font-size:18px; margin-top:6px; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .v { font-size:26px; font-weight:700; } .u { font-size:14px; color:var(--dim); margin-left:2px; }
-  .lab { font-size:12px; color:var(--dim); }
-  #bollaBox { display:flex; justify-content:center; margin:4px 0 8px; }
-  svg text { fill:var(--dim); font-size:11px; }
-  .gradi { display:flex; justify-content:space-around; text-align:center; }
-  .ruote { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; text-align:center; font-size:14px; }
-  .ruota { background:var(--inset); border-radius:10px; padding:6px; }
-  .ruota b { display:block; font-size:18px; }
-  .row { display:flex; gap:8px; margin-top:10px; } .row > * { flex:1; }
-  .temp { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:10px; }
-  .temp button { width:56px; height:56px; font-size:26px; border-radius:50%; padding:0; }
-  .temp .v { min-width:90px; text-align:center; }
-  #err { color:var(--bad); font-weight:700; }
-  details { margin-top:8px; color:var(--dim); } summary { padding:6px 0; }
-  select, input { background:var(--inset); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:16px; width:100%; }
-  .nota { font-size:12px; color:var(--dim); margin-top:6px; }
-  .mov { color:var(--warn); font-size:13px; text-align:center; min-height:18px; }
-  .viste { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; text-align:center; }
-  .viste svg { width:100%; height:auto; }
-  .corpo { fill:var(--body); stroke:var(--bodyline); stroke-width:2; }
-  .vetro { fill:var(--inset); stroke:var(--bodyline); stroke-width:1.5; }
-  .gomma { fill:var(--fg); }
-  .suolo { stroke:var(--dim); stroke-width:2; stroke-dasharray:4 4; }
-  .tacca { fill:none; stroke:var(--line); stroke-width:1; }
-  .scritta { fill:var(--dim); font-size:11px; font-family:system-ui,sans-serif; }
-  .tubo { fill:var(--inset); stroke:var(--bodyline); stroke-width:1.5; }
-  .cm { fill:var(--fg); font-size:13px; font-weight:700; font-family:system-ui,sans-serif; }
+  :root{--bg:#F4F3EF;--card:#FFFFFF;--tx:#1F1E1D;--tx2:#6B6A65;--line:#E4E2DA;--track:#E4E2DA;
+    --ok:#0F6E56;--okbg:#E1F5EE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;
+    --blue:#185FA5;--bluebg:#E6F1FB;--mute:#F1EFE8;--ring:#1D9E75}
+  @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1F1E1D;--tx:#F1EFE8;--tx2:#A3A19A;--line:#33322F;--track:#33322F;
+    --ok:#5DCAA5;--okbg:#0F3A2E;--warn:#EF9F27;--warnbg:#3A2A0C;--bad:#F09595;--badbg:#3A1515;
+    --blue:#85B7EB;--bluebg:#0C2A4A;--mute:#2A2927;--ring:#5DCAA5}}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden;width:100%} .c,.btn,.alert{max-width:100%}
+  body{background:var(--bg);color:var(--tx);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:480px;margin:0 auto;padding:16px 14px 92px}
+  h2{font-size:18px;font-weight:600;margin:2px 0 12px}
+  .sub,.l{font-size:12px;color:var(--tx2)}
+  .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .hdr b{font-size:21px;font-weight:600;display:block}
+  .chip{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--mute);color:var(--tx2);white-space:nowrap}
+  .ok{background:var(--okbg);color:var(--ok)} .warn{background:var(--warnbg);color:var(--warn)} .bad{background:var(--badbg);color:var(--bad)} .blue{background:var(--bluebg);color:var(--blue)}
+  .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;min-width:0}
+  .tap{cursor:pointer}.tap:active{opacity:.75}
+  .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .g2 .c{margin-bottom:0}
+  .n{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .hero{display:flex;align-items:center;gap:14px}
+  .hv{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;min-width:0}
+  .alert{display:none;align-items:center;gap:10px;border-radius:14px;padding:11px 13px;margin-bottom:10px;font-size:14px;font-weight:500}
+  .btn{display:block;width:100%;padding:14px;border-radius:14px;border:none;background:var(--ok);color:#fff;font:inherit;font-size:15px;font-weight:600;margin-top:10px;cursor:pointer}
+  @media (prefers-color-scheme:dark){.btn{color:#04342C}}
+  .btn.sec{background:transparent;color:var(--tx2);border:1px solid var(--line);font-weight:500;font-size:14px}
+  .sbtn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;gap:10px}
+  .row:last-child{border-bottom:none} .row span:last-child{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--tx2);word-break:break-all;margin-top:8px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+  nav div{flex:1;max-width:96px;text-align:center;padding:9px 0 11px;font-size:11px;color:var(--tx2);cursor:pointer}
+  nav div.on{color:var(--ok);font-weight:600} nav svg{display:block;margin:0 auto 3px}
+  .page{display:none}.page.on{display:block}
+  .seg{display:flex;background:var(--mute);border-radius:12px;padding:3px;margin-bottom:10px}
+  .seg button{flex:1;border:none;background:transparent;color:var(--tx2);font:inherit;font-size:14px;font-weight:500;padding:9px;border-radius:9px;cursor:pointer}
+  .seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .alert.warn{background:var(--warnbg);color:var(--warn)} .alert.blue{background:var(--bluebg);color:var(--blue)} .alert.bad{background:var(--badbg);color:var(--bad)}
+  .ia{position:relative;height:10px;border-radius:6px;background:var(--track);margin-top:8px}
+  .ia:after{content:'';position:absolute;left:50%;top:-3px;width:2px;height:16px;margin-left:-1px;background:var(--tx2);border-radius:1px}
+  .ia i{position:absolute;top:0;height:100%;border-radius:6px;width:0;transition:width .5s,left .5s}
+  .ia-et{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx2);margin-top:4px}
+  .bt-ttg{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .bt-bar{height:12px;border-radius:7px;background:var(--track);overflow:hidden}
+  .bt-bar i{display:block;height:100%;width:0;background:var(--ring);border-radius:7px;transition:width .6s}
+  .bt-scala{position:relative;display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:4px}
+  .bt-scala i{display:block;height:100%} .bt-scala .z1{flex:7;background:var(--bad);opacity:.55} .bt-scala .z2{flex:4;background:var(--warn);opacity:.55}
+  .bt-scala .z3{flex:7;background:var(--ok);opacity:.55} .bt-scala .z4{flex:12;background:var(--blue);opacity:.45}
+  .bt-scala b{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px;background:var(--tx);left:0;display:none;transform:translateX(-2px)}
+  .bt-et{position:relative;height:14px;font-size:10.5px;color:var(--tx2);margin-top:5px}
+  .bt-et span{position:absolute;top:0;transform:translateX(-50%)} .bt-et span:first-child{transform:none} .bt-et span:last-child{transform:none}
+  #conn{cursor:pointer}
 </style>
 </head>
 <body>
-<header>
-  <h1>🚐 Osvaldo</h1>
-  <div id="stato"><span class="dot" id="dot"></span><span id="statoTxt">Non collegato</span></div>
-</header>
-
-<button id="btnCollega">Collega</button>
-
-<div class="card">
-  <h2><span>Livella</span><span id="livOk"></span></h2>
-  <div class="viste">
-    <div>
-      <svg viewBox="-80 -45 160 70">
-        <line class="suolo" x1="-78" y1="18" x2="78" y2="18"/>
-        <g id="lato">
-          <!-- vista laterale: muso a destra -->
-          <path class="corpo" d="M-62,10 L-62,-32 Q-62,-38 -56,-38 L28,-38 Q34,-38 34,-30 L34,-22 L50,-22 Q56,-21 58,-14 L62,-2 L62,10 Z"/>
-          <path class="vetro" d="M36,-20 L49,-20 L55,-6 L36,-6 Z"/>
-          <rect class="vetro" x="-50" y="-28" width="22" height="12" rx="2"/>
-          <rect class="vetro" x="-15" y="-28" width="28" height="12" rx="2"/>
-          <circle class="gomma" cx="-40" cy="11" r="7"/><circle class="gomma" cx="42" cy="11" r="7"/>
-        </g>
-      </svg>
-      <svg viewBox="-80 -12 160 24"><rect class="tubo" x="-70" y="-9" width="140" height="18" rx="9"/>
-        <line class="tacca" x1="-12" y1="-9" x2="-12" y2="9"/><line class="tacca" x1="12" y1="-9" x2="12" y2="9"/>
-        <ellipse id="bolP" rx="10" ry="6" fill="var(--ok)"/></svg>
-      <div class="lab">Longitudinale</div><div class="v" id="pitch">--</div>
-    </div>
-    <div>
-      <svg viewBox="-80 -45 160 70">
-        <line class="suolo" x1="-78" y1="18" x2="78" y2="18"/>
-        <g id="retro">
-          <!-- vista da dietro: destra del camper a destra -->
-          <rect class="corpo" x="-40" y="-38" width="80" height="48" rx="6"/>
-          <rect class="vetro" x="-22" y="-30" width="44" height="18" rx="2"/>
-          <rect x="-36" y="-4" width="8" height="5" rx="1" fill="var(--bad)"/>
-          <rect x="28" y="-4" width="8" height="5" rx="1" fill="var(--bad)"/>
-          <rect class="gomma" x="-38" y="6" width="12" height="12" rx="3"/>
-          <rect class="gomma" x="26" y="6" width="12" height="12" rx="3"/>
-        </g>
-      </svg>
-      <svg viewBox="-80 -12 160 24"><rect class="tubo" x="-70" y="-9" width="140" height="18" rx="9"/>
-        <line class="tacca" x1="-12" y1="-9" x2="-12" y2="9"/><line class="tacca" x1="12" y1="-9" x2="12" y2="9"/>
-        <ellipse id="bolR" rx="10" ry="6" fill="var(--ok)"/></svg>
-      <div class="lab">Laterale</div><div class="v" id="roll">--</div>
-    </div>
-  </div>
-  <div class="mov" id="movTxt"></div>
-  <div class="ruote">
-    <div class="ruota">Ant. sinistra<b id="t_as">--</b></div>
-    <div class="ruota">Ant. destra<b id="t_ad">--</b></div>
-    <div class="ruota">Post. sinistra<b id="t_ps">--</b></div>
-    <div class="ruota">Post. destra<b id="t_pd">--</b></div>
-  </div>
-  <div class="nota">Centimetri da alzare sotto ogni ruota (0 = la ruota più alta). I disegni esagerano l'inclinazione per vederla meglio.</div>
-  <details>
-    <summary>Impostazioni livella</summary>
-    <div class="row"><button class="sec" id="btnZero">Imposta zero</button></div>
-    <div class="nota">Solo con Osvaldo perfettamente in piano.</div>
-    <div class="row">
-      <label>Orientamento sensore
-        <select id="orient">
-          <option value="0">X avanti</option><option value="1">X indietro</option>
-          <option value="2">Y avanti</option><option value="3">Y indietro</option>
-          <option value="4">Z avanti</option><option value="5">Z indietro</option>
-        </select>
-      </label>
-    </div>
-    <div class="row">
-      <label>Passo (cm)<input type="number" id="passo" inputmode="numeric"></label>
-      <label>Carreggiata (cm)<input type="number" id="carr" inputmode="numeric"></label>
-    </div>
-  </details>
-</div>
-
-<div class="card">
-  <h2><span>Batteria servizi</span><span id="dir"></span></h2>
-  <div class="grid">
-    <div><div class="lab">Carica</div><span class="v" id="soc">--</span><span class="u">%</span></div>
-    <div><div class="lab">Tensione</div><span class="v" id="vs">--</span><span class="u">V</span></div>
-    <div><div class="lab">Corrente</div><span class="v" id="as">--</span><span class="u">A</span></div>
-    <div><div class="lab">Potenza</div><span class="v" id="ws">--</span><span class="u">W</span></div>
-  </div>
-  <div class="row"><div><div class="lab">Batteria motore</div><span class="v" id="vm">--</span><span class="u">V</span></div></div>
-</div>
-
-<div class="card">
-  <h2><span>Riscaldamento</span><span id="stufaConn">—</span></h2>
-  <div class="grid">
-    <div><div class="lab">Stato</div><div class="v" id="stStato" style="font-size:20px">--</div></div>
-    <div><div class="lab">Cellula</div><span class="v" id="stCella">--</span><span class="u">°C</span></div>
-  </div>
-  <div id="err"></div>
-  <div class="temp">
-    <button class="sec" id="meno">−</button>
-    <div><div class="lab" id="setLab" style="text-align:center">Impostata</div><div class="v" id="stSet">--</div></div>
-    <button class="sec" id="piu">+</button>
-  </div>
-  <div class="row">
-    <button id="btnOn">Accendi</button>
-    <button class="red" id="btnOff">Spegni</button>
-  </div>
-  <div class="row">
-    <button class="sec" id="btnModo">Modo: --</button>
-    <button class="sec" id="btnAuto">Auto: --</button>
-  </div>
-</div>
-
-<div class="card">
-  <h2><span>Timer accensione</span><span id="tmStato">—</span></h2>
-  <div class="row">
-    <label>Ora<input type="time" id="tmOra"></label>
-    <label>Temperatura<select id="tmTemp"></select></label>
-  </div>
-  <div class="row">
-    <label>Spegni dopo<select id="tmDur">
-      <option value="0">mai</option><option value="30">30 min</option><option value="60">1 ora</option>
-      <option value="90">1 ora e 30</option><option value="120">2 ore</option><option value="180">3 ore</option>
-      <option value="240">4 ore</option><option value="360">6 ore</option><option value="480">8 ore</option>
-    </select></label>
-  </div>
-  <div class="row">
-    <button id="tmAttiva">Attiva timer</button>
-    <button class="sec" id="tmDisattiva">Disattiva</button>
-  </div>
-  <div class="nota" id="tmNota">Si accende una volta sola, poi il timer si disattiva.</div>
-</div>
-
-<div class="card">
-  <h2><span>Aggiornamento ESP32</span><span id="updStato"></span></h2>
-  <button class="sec" id="btnUpd" style="width:100%">Modo aggiornamento (10 minuti)</button>
-  <div class="nota">Accende il Wi-Fi <b>esp-bolla-update</b> (password <b>osvaldo1996</b>). Collegati e apri
-    <b>http://192.168.4.1</b>, poi carica il file .bin (formato OTA). Dopo 10 minuti si spegne da solo.</div>
-</div>
-
 <script>
-const SVC = 'b011a000-0e5a-4d1d-9a6e-0a5a1d0b011a';
-const CH_DATI = 'b011a001-0e5a-4d1d-9a6e-0a5a1d0b011a';
-const CH_CMD  = 'b011a002-0e5a-4d1d-9a6e-0a5a1d0b011a';
-const CH_TIMER = 'b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a';
-const FASI = ['Avvio','Autotest','Accensione','In funzione','Spegnimento','Spenta'];
-const $ = id => document.getElementById(id);
-
-let device = null, chCmd = null, ultimo = null, sessTimer = null, voglioCollegato = true;
-let setLocale = null, setLocaleT = 0;
-
-// ---------- impostazioni salvate ----------
-const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-$('passo').value = ls('passo', '370'); $('carr').value = ls('carr', '180');
-$('orient').value = ls('orient', '0');
-$('passo').onchange = () => { lsSet('passo', $('passo').value); disegna(); };
-$('carr').onchange = () => { lsSet('carr', $('carr').value); disegna(); };
-
-function stato(txt, cls) { $('statoTxt').textContent = txt; $('dot').className = 'dot ' + (cls || ''); }
-
-// ---------- comandi ----------
-let coda = Promise.resolve();
-function invia(bytes) {
-  coda = coda.then(async () => {
-    if (!chCmd) return;
-    try { await chCmd.writeValue(new Uint8Array(bytes)); } catch (e) { console.warn('scrittura', e); }
-  });
-  return coda;
-}
-const stufa = (cmd, v) => invia([cmd, v & 255, (v >> 8) & 255]);
-
-// ---------- collegamento ----------
-async function collega(dev) {
-  device = dev;
-  device.removeEventListener('gattserverdisconnected', persa);
-  device.addEventListener('gattserverdisconnected', persa);
-  stato('Collegamento…', 'wait');
-  const srv = await device.gatt.connect();
-  const svc = await srv.getPrimaryService(SVC);
-  const chDati = await svc.getCharacteristic(CH_DATI);
-  chCmd = await svc.getCharacteristic(CH_CMD);
-  chDati.addEventListener('characteristicvaluechanged', e => leggi(e.target.value));
-  await chDati.startNotifications();
-  try {
-    const chTimer = await svc.getCharacteristic(CH_TIMER);
-    chTimer.addEventListener('characteristicvaluechanged', e => leggiTimer(e.target.value));
-    await chTimer.startNotifications();
-    leggiTimer(await chTimer.readValue());
-  } catch (e) { console.warn('timer', e); }
-  stato('Collegato', 'on');
-  $('btnCollega').style.display = 'none';
-  // ora del telefono (secondi locali) e orientamento
-  const ora = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
-  await invia([103, ora & 255, (ora >> 8) & 255, (ora >> 16) & 255, (ora >>> 24) & 255]);
-  await invia([104, +$('orient').value]);
-  avviaSessioneStufa();
-}
-
-function avviaSessioneStufa() {
-  invia([100]);
-  clearInterval(sessTimer);
-  sessTimer = setInterval(() => invia([100]), 120000);
-}
-
-function persa() {
-  chCmd = null; clearInterval(sessTimer);
-  stato('Scollegato', '');
-  if (voglioCollegato && device) { setTimeout(() => riprova(), 1500); }
-  else $('btnCollega').style.display = '';
-}
-
-async function riprova(tentativi = 5) {
-  for (let i = 0; i < tentativi && voglioCollegato; i++) {
-    try { await collega(device); return; } catch (e) { stato('Riprovo…', 'wait'); await new Promise(r => setTimeout(r, 2000)); }
-  }
-  stato('Non trovato', ''); $('btnCollega').style.display = '';
-}
-
-$('btnCollega').onclick = async () => {
-  if (!navigator.bluetooth) { alert('Apri la pagina con Chrome su Android: questo browser non ha il Bluetooth web.'); return; }
-  try {
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }], optionalServices: [SVC] });
-    voglioCollegato = true;
-    await collega(dev);
-  } catch (e) { if (e.name !== 'NotFoundError') stato('Errore: ' + e.message, ''); }
-};
-
-// All'apertura: si ricollega da solo all'ultimo ESP usato (se Chrome lo permette)
-async function autoCollega() {
-  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
-  try {
-    const devs = await navigator.bluetooth.getDevices();
-    if (!devs.length) return;
-    device = devs[0];
-    stato('Cerco esp-bolla…', 'wait');
-    await riprova(8);
-  } catch (e) { console.warn(e); }
-}
-
-// Pagina chiusa / in background: libera la stufa per la sua app
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    if (chCmd) invia([101]);
-    clearInterval(sessTimer);
-  } else if (chCmd) {
-    avviaSessioneStufa();
-  } else if (device && voglioCollegato) {
-    riprova();
-  }
-});
-
-// ---------- dati ricevuti ----------
-function leggi(dv) {
-  if (dv.byteLength < 20) return;
-  const s16 = i => { const v = dv.getInt16(i, true); return v === 0x7FFF ? null : v; };
-  const u16 = i => { const v = dv.getUint16(i, true); return v === 0xFFFF ? null : v; };
-  ultimo = {
-    roll: s16(0) === null ? null : s16(0) / 10,
-    pitch: s16(2) === null ? null : s16(2) / 10,
-    vs: u16(4) === null ? null : u16(4) / 100,
-    as: s16(6) === null ? null : s16(6) / 100,
-    soc: u16(8) === null ? null : u16(8) / 10,
-    vm: u16(10) === null ? null : u16(10) / 100,
-    st: dv.getUint8(12), err: dv.getUint8(13), cella: dv.getInt16(14, true) / 10,
-    set: dv.getUint8(16), liv: dv.getUint8(17), modo: dv.getUint8(18), fl: dv.getUint8(19)
+(function () {
+  const I = (p, s) => `<svg width="${s || 22}" height="${s || 22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const P = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    bat: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2"/><path d="M6 10v4M9 10v4M12 10v4"/>',
+    fire: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-3 0-5z"/>',
+    lvl: '<rect x="2" y="8" width="20" height="8" rx="4"/><circle cx="12" cy="12" r="2"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    eng: '<path d="M4 10h2V8h4V6h4v2h3l2 3v5h-2v2h-4v-2H8v2H4z"/>',
+    temp: '<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/>',
+    plug: '<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/>',
+    pst: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 6V4h8v2"/><path d="M13 9l-3 4h4l-3 4"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>'
   };
-  disegna();
-}
 
-const f = (v, d) => v === null || v === undefined ? '--' : v.toFixed(d);
+  const tile = (go, icon, icls, id, label) => `
+    <div class="c tap" data-go="${go}">
+      <div class="top"><div class="ic ${icls}">${I(P[icon], 17)}</div><span class="chip" id="${id}_c">--</span></div>
+      <div class="l">${label}</div><div class="n" id="${id}">--</div>
+    </div>`;
 
-function disegna() {
-  const u = ultimo; if (!u) return;
-  // livella
-  $('roll').textContent = u.roll === null ? '--' : f(u.roll, 1) + '°';
-  $('pitch').textContent = u.pitch === null ? '--' : f(u.pitch, 1) + '°';
-  $('movTxt').textContent = (u.fl & 4) ? 'In movimento: tengo l\'ultima misura da fermo' : '';
-  if (u.roll !== null && u.pitch !== null) {
-    // bolla verso il lato alto: pende a destra (roll>0) -> bolla a sinistra; muso basso (pitch>0) -> bolla indietro
-    // tubi a bolla: la bolla va verso il lato alto (5 gradi = fondo del tubo)
-    const col = g => Math.abs(g) < 0.5 ? 'var(--ok)' : (Math.abs(g) < 1.5 ? 'var(--warn)' : 'var(--bad)');
-    const pos = g => Math.max(-58, Math.min(58, g * 11.6));
-    $('bolP').setAttribute('cx', (-pos(u.pitch)).toFixed(1));
-    $('bolR').setAttribute('cx', (-pos(u.roll)).toFixed(1));  // destra bassa (roll>0) -> bolla a sinistra
-    $('bolP').setAttribute('fill', col(u.pitch)); $('bolR').setAttribute('fill', col(u.roll));
-    const ok = Math.abs(u.roll) < 0.5 && Math.abs(u.pitch) < 0.5;
-    $('livOk').textContent = ok ? 'in piano ✓' : '';
-    // viste laterali (inclinazione x3 per vederla bene, massimo 20 gradi)
-    const vis = g => Math.max(-20, Math.min(20, g * 3));
-    $('lato').setAttribute('transform', 'rotate(' + vis(u.pitch).toFixed(1) + ' 0 18)');
-    $('retro').setAttribute('transform', 'rotate(' + vis(u.roll).toFixed(1) + ' 0 18)');
-    // centimetri per ruota
-    const P = +$('passo').value || 370, C = +$('carr').value || 180;
-    const tr = Math.tan(u.roll * Math.PI / 180), tp = Math.tan(u.pitch * Math.PI / 180);
-    // roll>0 = destra piu' bassa; pitch>0 = muso piu' basso
-    const h = { as: (C / 2) * tr - (P / 2) * tp, ad: -(C / 2) * tr - (P / 2) * tp,
-                ps: (C / 2) * tr + (P / 2) * tp, pd: -(C / 2) * tr + (P / 2) * tp };
-    const max = Math.max(h.as, h.ad, h.ps, h.pd);
-    for (const k2 of ['as', 'ad', 'ps', 'pd']) $('t_' + k2).textContent = (max - h[k2]).toFixed(1) + ' cm';
+  document.body.innerHTML = `
+  <div class="hdr"><div><b>Osvaldo</b><span class="sub" id="upd">Arca 3.9 · in attesa…</span></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span id="conn" class="chip">…</span><span id="meteo" class="sub" style="display:none;text-align:right"></span></div></div>
+
+  <section class="page on" id="pg-home">
+    <button class="btn" id="bleBtn" style="margin:0 0 10px">Collega a Osvaldo</button>
+    <div class="alert" id="alert"></div>
+    <div class="c hero tap" data-go="bat">
+      <svg width="124" height="124" viewBox="0 0 128 128" style="flex-shrink:0">
+        <circle cx="64" cy="64" r="54" fill="none" stroke="var(--track)" stroke-width="11"/>
+        <circle id="h_ring" cx="64" cy="64" r="54" fill="none" stroke="var(--ring)" stroke-width="11" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="339" transform="rotate(-90 64 64)"/>
+        <text id="h_soc" x="64" y="66" text-anchor="middle" font-size="30" font-weight="600" fill="var(--tx)">--%</text>
+        <text x="64" y="86" text-anchor="middle" font-size="11" fill="var(--tx2)">batteria servizi</text>
+      </svg>
+      <div style="flex:1;min-width:0">
+        <span class="chip" id="h_dir">--</span>
+        <div style="font-size:30px;font-weight:700;margin-top:6px;white-space:nowrap" id="h_a">--</div>
+        <div class="sub" id="h_w">--</div>
+        <div class="ia"><i id="h_bar"></i></div>
+        <div class="ia-et"><span>◀ esce</span><span>entra ▶</span></div>
+        <div class="sub" style="margin-top:6px"><span id="h_v">--</span> · autonomia <span id="h_ttg">--</span></div>
+      </div>
+    </div>
+    <div class="g2">
+      ${tile('stufa', 'fire', 'warn', 'h_heat', 'Cinebasto')}
+      ${tile('bat', 'eng', 'blue', 'h_vm', 'Batteria motore')}
+      <div class="c tap" data-go="lvl" id="h_lvlt" style="padding-bottom:8px;grid-column:1 / -1">
+        <div class="top"><div class="l">Livella</div><span class="chip" id="h_lvl_c">--</span></div>
+        <div id="h_lvlg" style="display:flex;justify-content:center"></div>
+      </div>
+      <div class="c tap" data-go="s15" id="h_s15t" style="display:none" hidden>
+        <div class="top"><div class="ic blue">${I(P.pst, 17)}</div><span class="chip" id="h_s15_c">--</span></div>
+        <div class="l">Allpowers S1500</div><div class="n" id="h_s15">--</div>
+        <div class="sub" id="h_s15d" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">--</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-bat">
+    <h2>Batteria servizi</h2>
+    <div class="c">
+      <div class="hero">
+        <svg width="140" height="140" viewBox="0 0 128 128" style="flex-shrink:0">
+          <circle cx="64" cy="64" r="54" fill="none" stroke="var(--track)" stroke-width="12"/>
+          <circle id="ring" cx="64" cy="64" r="54" fill="none" stroke="var(--ring)" stroke-width="12" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="339" transform="rotate(-90 64 64)"/>
+          <text id="soc" x="64" y="68" text-anchor="middle" font-size="32" font-weight="700" fill="var(--tx)">--%</text>
+          <text x="64" y="88" text-anchor="middle" font-size="10.5" fill="var(--tx2)">Vatrer 100 Ah</text>
+        </svg>
+        <div style="flex:1;min-width:0">
+          <span class="chip" id="bst" style="font-size:12px;padding:4px 11px">--</span>
+          <div style="font-size:34px;font-weight:700;margin:8px 0 2px;white-space:nowrap" id="a">--</div>
+          <div class="sub"><span id="w">--</span> · <span id="v">--</span></div>
+          <div class="ia"><i id="bar"></i></div>
+          <div class="ia-et"><span>◀ esce</span><span>entra ▶</span></div>
+        </div>
+      </div>
+      <div class="bt-ttg"><div class="ic blue" style="width:28px;height:28px">${I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 15)}</div>
+        <div style="flex:1;min-width:0"><div class="l">Autonomia</div><div style="font-size:17px;font-weight:600" id="ttg">--</div></div>
+        <div class="sub" id="ttg2" style="text-align:right">--</div></div>
+    </div>
+    <div class="c">
+      <div class="top" style="margin-bottom:4px"><div class="l">Corrente, ultimi 30 minuti</div><span class="sub" id="gr_mm">--</span></div>
+      <svg id="graf" viewBox="0 0 300 90" width="100%" height="90" preserveAspectRatio="none"></svg>
+      <div class="ia-et"><span>-30 min</span><span style="color:var(--ok)">sopra = entra</span><span style="color:var(--blue)">sotto = esce</span><span>adesso</span></div>
+    </div>
+    <div class="c">
+      <div class="top" style="margin-bottom:6px"><div class="l">Energia nella batteria</div><span class="sub" id="ahrem">--</span></div>
+      <div class="bt-bar"><i id="ahbar"></i></div>
+      <div class="sub" style="margin-top:7px" id="ah">--</div>
+    </div>
+    <div class="c">
+      <div class="top"><div style="display:flex;align-items:center;gap:10px"><div class="ic" style="background:var(--mute);color:var(--tx2)">${I(P.eng, 17)}</div>
+        <div><div class="l">Batteria motore</div><div style="font-size:22px;font-weight:700" id="vm">--</div></div></div>
+        <span class="chip" id="vmst">--</span></div>
+      <div class="bt-scala"><i class="z1"></i><i class="z2"></i><i class="z3"></i><i class="z4"></i><b id="vmpt"></b></div>
+      <div class="bt-et"><span style="left:0">11,5</span><span style="left:23.3%">12,2</span><span style="left:36.7%">12,6</span><span style="left:60%">13,3</span><span style="right:0">14,5 V</span></div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-stufa">
+    <div class="hdr" style="margin-bottom:10px"><h2 style="margin:0">Cinebasto</h2><span class="chip" id="hst">--</span></div>
+    <div class="alert warn" id="s_avv" style="padding:8px 12px;font-size:13px">⟳ Stufa non collegata: collegamento in corso…</div>
+    <div class="c">
+      <div class="top"><div style="min-width:0"><div class="l" id="s_tgt">In cellula</div><div class="n" style="font-size:38px" id="s_cell">--</div></div><span class="chip" id="s_stato">--</span></div>
+      <div style="border-top:1px solid var(--line);margin:6px 0 10px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <button class="sbtn" id="tmin" style="font-size:22px;width:48px;height:48px;padding:0">−</button>
+        <div style="text-align:center"><div class="l" id="tset_l">impostata</div><div class="n" style="font-size:26px" id="tset">--</div></div>
+        <button class="sbtn" id="tplus" style="font-size:22px;width:48px;height:48px;padding:0">+</button>
+      </div>
+    </div>
+    <div class="seg"><button id="md_t">Temperatura</button><button id="md_l">Livello</button></div>
+    <div class="c" id="s_autoc" style="display:flex;align-items:center;gap:12px">
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">Automatico</div>
+        <div class="sub">si spegne e si riaccende da sola</div></div>
+      <button class="sbtn" id="s_auto" style="min-width:74px">--</button>
+    </div>
+    <button class="btn" id="pwr" style="background:var(--warn);margin-top:0">Accendi</button>
+    <div class="sub" style="text-align:center;margin-top:8px" id="s_det">--</div>
+    <h2 style="margin-top:18px">Timer</h2>
+    <div class="c">
+      <div class="top"><div><div class="l">Accensione programmata</div><div class="n" style="font-size:16px" id="t1st">--</div></div><span class="chip" id="t1c">--</span></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <input type="time" id="t1ora" style="font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)">
+        <select id="t1temp" style="font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)"><option value="8">a 8 °C</option><option value="9">a 9 °C</option><option value="10">a 10 °C</option><option value="11">a 11 °C</option><option value="12">a 12 °C</option><option value="13">a 13 °C</option><option value="14">a 14 °C</option><option value="15">a 15 °C</option><option value="16">a 16 °C</option><option value="17">a 17 °C</option><option value="18">a 18 °C</option><option value="19">a 19 °C</option><option value="20">a 20 °C</option><option value="21">a 21 °C</option><option value="22" selected>a 22 °C</option><option value="23">a 23 °C</option><option value="24">a 24 °C</option><option value="25">a 25 °C</option><option value="26">a 26 °C</option><option value="27">a 27 °C</option><option value="28">a 28 °C</option><option value="29">a 29 °C</option><option value="30">a 30 °C</option><option value="31">a 31 °C</option><option value="32">a 32 °C</option><option value="33">a 33 °C</option><option value="34">a 34 °C</option><option value="35">a 35 °C</option><option value="36">a 36 °C</option></select>
+        <select id="t1dur" style="font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)">
+          <option value="0">resta accesa</option><option value="30">per 30 min</option><option value="60">per 1 ora</option><option value="90">per 1 ora e mezza</option>
+          <option value="120">per 2 ore</option><option value="180">per 3 ore</option><option value="240">per 4 ore</option><option value="360">per 6 ore</option><option value="480">per 8 ore</option>
+        </select>
+      </div>
+      <button class="btn" id="t1go" style="background:var(--warn)">Programma accensione</button>
+      <div class="sub" style="margin-top:6px">Parte una volta sola, poi si disattiva da solo.</div>
+    </div>
+    <div class="sub" style="text-align:center;margin-top:4px" id="clk">Ora dell'ESP32: --</div>
+  </section>
+
+  <section class="page" id="pg-lvl">
+    <h2>Livella</h2>
+    <div class="c" style="display:flex;gap:10px;align-items:center">
+      <svg viewBox="-16 0 252 330" style="width:60%;flex-shrink:0">
+        <rect id="lw0" x="22" y="70" width="16" height="40" rx="4" fill="var(--tx2)"/>
+        <rect id="lw1" x="182" y="70" width="16" height="40" rx="4" fill="var(--tx2)"/>
+        <rect id="lw2" x="22" y="215" width="16" height="40" rx="4" fill="var(--tx2)"/>
+        <rect id="lw3" x="182" y="215" width="16" height="40" rx="4" fill="var(--tx2)"/>
+        <path d="M60 40 Q60 22 78 20 L142 20 Q160 22 160 40 L160 60 L60 60 Z" transform="translate(0,0)" fill="var(--bg)" stroke="var(--tx2)" stroke-width="2"/>
+        <path d="M70 31 L150 31" stroke="var(--tx2)" stroke-width="2" stroke-linecap="round"/>
+        <rect x="40" y="56" width="140" height="262" rx="12" fill="var(--bg)" stroke="var(--tx2)" stroke-width="2"/>
+        <rect x="48" y="64" width="124" height="56" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="4 3"/>
+        <text x="110" y="96" text-anchor="middle" font-size="10" fill="var(--tx2)">mansarda</text>
+        <line x1="110" y1="170" x2="110" y2="290" stroke="var(--line)"/><line x1="50" y1="230" x2="170" y2="230" stroke="var(--line)"/>
+        <circle cx="110" cy="230" r="38" fill="none" stroke="var(--tx2)" stroke-width="1.5"/>
+        <circle cx="110" cy="230" r="9" fill="none" stroke="var(--tx2)"/>
+        <circle id="lbub" cx="110" cy="230" r="10" fill="var(--track)"/>
+        <text x="110" y="12" text-anchor="middle" font-size="10" fill="var(--tx2)">avanti</text>
+        <text id="lt0" x="18" y="94" text-anchor="end" font-size="13" font-weight="600" fill="var(--warn)"></text>
+        <text id="lt1" x="202" y="94" font-size="13" font-weight="600" fill="var(--warn)"></text>
+        <text id="lt2" x="18" y="239" text-anchor="end" font-size="13" font-weight="600" fill="var(--warn)"></text>
+        <text id="lt3" x="202" y="239" font-size="13" font-weight="600" fill="var(--warn)"></text>
+      </svg>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+        <div><div class="l">Da dietro</div>
+          <svg viewBox="4 4 56 66" width="100%"><line x1="4" y1="66" x2="60" y2="66" stroke="var(--line)" stroke-width="2"/><g id="lrear"></g></svg>
+          <div class="n" style="font-size:15px;white-space:normal" id="lrtxt">--</div></div>
+        <div><div class="l">Di lato</div>
+          <svg viewBox="72 4 78 66" width="100%"><line x1="72" y1="66" x2="148" y2="66" stroke="var(--line)" stroke-width="2"/><g id="lside"></g></svg>
+          <div class="n" style="font-size:15px;white-space:normal" id="lptxt">--</div></div>
+      </div>
+    </div>
+    <div class="alert" id="lmsg" style="display:flex;justify-content:center;background:var(--mute);color:var(--tx2)">In attesa del sensore…</div>
+    <div class="c">
+      <div class="l" style="font-weight:600;color:var(--tx)">Taratura</div>
+      <div class="sub" style="margin:6px 0 10px">1) Metti Osvaldo in piano con una livella vera sul pavimento e premi <b>Imposta zero</b>.<br>2) Abbassa un lato (o sali sul gradino): la pagina deve dire "pende a destra/sinistra" dal lato giusto. Se sbaglia, cambia <b>freccia del sensore</b> e riprova.</div>
+      <button class="btn" id="lzero">Imposta zero</button>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+        <span class="l" style="flex:1">Freccia del sensore</span>
+        <select id="lor" style="font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)">
+          <option>X avanti</option><option>X indietro</option><option>Y avanti</option><option>Y indietro</option><option>Z avanti</option><option>Z indietro</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-info">
+    <h2>Info</h2>
+    <div class="c">
+      <div class="row"><span class="l">Collegamento</span><span id="i_conn">--</span></div>
+      <div class="row"><span class="l">Dispositivo</span><span id="i_dev">--</span></div>
+      <div class="row"><span class="l">Ultimo dato</span><span id="i_last">--</span></div>
+      <div class="row"><span class="l">Ora dell'ESP32</span><span id="i_clk">--</span></div>
+    </div>
+    <button class="btn sec" id="i_scol" style="margin-bottom:10px">Scollega</button>
+    <div class="c">
+      <div class="l" style="font-weight:600;color:var(--tx)">Aggiorna firmware</div>
+      <div class="sub" style="margin:6px 0 10px">1) In ESPHome: <b>esp-bolla</b> → Download → <b>OTA format</b>.<br>
+        2) Premi qui sotto: l'ESP32 accende per 10 minuti il Wi-Fi <b>esp-bolla-update</b> (password <b>osvaldo1996</b>).<br>
+        3) Collegati a quel Wi-Fi, apri <b>http://192.168.4.1</b> e carica il file .bin.</div>
+      <button class="btn" id="fwgo">Accendi Wi-Fi di aggiornamento</button>
+      <div class="sub" id="fwst" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <nav>
+    <div data-p="home" class="on">${I(P.home)}Home</div>
+    <div data-p="bat">${I(P.bat)}Batteria</div>
+    <div data-p="stufa">${I(P.fire)}Stufa</div>
+    <div data-p="lvl">${I(P.lvl)}Livella</div>
+    <div data-p="info">${I(P.info)}Info</div>
+  </nav>`;
+
+  const CARREGGIATA = 180, PASSO = 370; // cm, da misurare su Osvaldo
+  const LVL_STYLE = 'sagome'; // riquadro Livella in Home: sagome di dietro e di lato
+
+  const $ = (id) => document.getElementById(id);
+  let curPage = 'home';
+  function go(p) {
+    document.querySelectorAll('nav div').forEach((x) => x.classList.toggle('on', x.dataset.p === p));
+    document.querySelectorAll('.page').forEach((x) => x.classList.toggle('on', x.id === 'pg-' + p));
+    window.scrollTo(0, 0);
+    try { history.replaceState(null, '', '#' + p); } catch (_) {}
+    curPage = p; render();
   }
-  // batteria
-  $('soc').textContent = f(u.soc, 0); $('vs').textContent = f(u.vs, 2);
-  $('as').textContent = f(u.as, 1);
-  $('ws').textContent = (u.vs !== null && u.as !== null) ? Math.round(u.vs * u.as) : '--';
-  $('vm').textContent = f(u.vm, 2);
-  $('dir').textContent = u.as === null ? '' : (u.as > 0.2 ? 'in carica' : (u.as < -0.2 ? 'in consumo' : ''));
-  // stufa
-  const conn = (u.fl & 1) !== 0, fresco = (u.fl & 8) !== 0;
-  $('stufaConn').textContent = conn ? (fresco ? 'collegata' : 'collego…') : 'non collegata';
-  $('stStato').textContent = fresco ? (FASI[u.st] || ('Fase ' + u.st)) : '--';
-  $('stCella').textContent = fresco ? f(u.cella, 1) : '--';
-  $('err').textContent = fresco && u.err ? ('ERRORE E' + u.err) : '';
-  const termo = u.modo === 2;
-  $('setLab').textContent = termo ? 'Temperatura' : 'Livello';
-  const set = (setLocale !== null && Date.now() - setLocaleT < 6000) ? setLocale : u.set;
-  $('stSet').textContent = fresco ? (termo ? set + '°' : set) : '--';
-  $('btnModo').textContent = 'Modo: ' + (fresco ? (termo ? 'temperatura' : 'livello') : '--');
-  $('btnAuto').textContent = 'Auto: ' + (fresco ? ((u.fl & 2) ? 'sì' : 'no') : '--');
-  $('updStato').textContent = (u.fl & 32) ? 'Wi-Fi acceso' : '';
-  $('tmNota').textContent = (u.fl & 16) ? 'Si accende una volta sola, poi il timer si disattiva.'
-    : 'L\'ESP32 non ha ancora l\'ora: riapri l\'app per dargliela.';
-}
+  document.querySelectorAll('nav div').forEach((n) => (n.onclick = () => go(n.dataset.p)));
+  document.querySelectorAll('[data-go]').forEach((c) => (c.onclick = () => go(c.dataset.go)));
 
-// ---------- timer ----------
-for (let t = 8; t <= 36; t++) $('tmTemp').insertAdjacentHTML('beforeend', `<option value="${t}">${t}°</option>`);
-let timer = null;
-function leggiTimer(dv) {
-  if (dv.byteLength < 6) return;
-  timer = { on: dv.getUint8(0) === 1, h: dv.getUint8(1), m: dv.getUint8(2), t: dv.getUint8(3), d: dv.getUint16(4, true) };
-  $('tmOra').value = String(timer.h).padStart(2, '0') + ':' + String(timer.m).padStart(2, '0');
-  $('tmTemp').value = timer.t;
-  if (![...$('tmDur').options].some(o => +o.value === timer.d))
-    $('tmDur').insertAdjacentHTML('beforeend', `<option value="${timer.d}">${timer.d} min</option>`);
-  $('tmDur').value = timer.d;
-  $('tmStato').textContent = timer.on ? 'attivo alle ' + $('tmOra').value : 'spento';
-}
-function salvaTimer(on) {
-  const [h, m] = ($('tmOra').value || '07:00').split(':').map(Number);
-  const d = +$('tmDur').value;
-  invia([105, on ? 1 : 0, h, m, +$('tmTemp').value, d & 255, (d >> 8) & 255]);
-}
-$('tmAttiva').onclick = () => salvaTimer(true);
-$('tmDisattiva').onclick = () => salvaTimer(false);
-$('btnUpd').onclick = () => { if (confirm('Accendo il Wi-Fi di aggiornamento per 10 minuti?')) invia([106]); };
+  const f = (n, d, u) => (isFinite(n) ? n.toFixed(d).replace('.', ',') + (u || '') : '--');
+  const chip = (el, t, cls) => { el.textContent = t; el.className = 'chip' + (cls ? ' ' + cls : ''); };
+  const FASI = ['Avvio', 'Autotest', 'Accensione', 'In funzione', 'Spegnimento', 'Spenta'];
 
-// ---------- pulsanti stufa ----------
-$('btnOn').onclick = () => stufa(3, 1);
-$('btnOff').onclick = () => stufa(3, 0);
-function cambiaSet(d) {
-  if (!ultimo) return;
-  const termo = ultimo.modo === 2;
-  const base = (setLocale !== null && Date.now() - setLocaleT < 6000) ? setLocale : ultimo.set;
-  const v = Math.max(termo ? 8 : 1, Math.min(termo ? 36 : 10, base + d));
-  setLocale = v; setLocaleT = Date.now(); disegna();
-  stufa(4, v);
-}
-$('piu').onclick = () => cambiaSet(1);
-$('meno').onclick = () => cambiaSet(-1);
-$('btnModo').onclick = () => { if (ultimo) stufa(2, ultimo.modo === 2 ? 1 : 2); };
-$('btnAuto').onclick = () => { if (ultimo) stufa(18, (ultimo.fl & 2) ? 0 : 1); };
+  // ================= Bluetooth =================
+  const SVC = 'b011a000-0e5a-4d1d-9a6e-0a5a1d0b011a';
+  const CH_DATI = 'b011a001-0e5a-4d1d-9a6e-0a5a1d0b011a';
+  const CH_CMD = 'b011a002-0e5a-4d1d-9a6e-0a5a1d0b011a';
+  const CH_TIMER = 'b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a';
+  let device = null, chCmd = null, sessTimer = null, connesso = false, lastData = 0;
+  let u = null, timer = null, meteo = null, voglio = true;
 
-// ---------- livella ----------
-$('btnZero').onclick = () => { if (confirm('Osvaldo è perfettamente in piano? Imposto lo zero della livella.')) invia([102]); };
-$('orient').onchange = () => { lsSet('orient', $('orient').value); invia([104, +$('orient').value]); };
+  let coda = Promise.resolve();
+  function invia(bytes) {
+    coda = coda.then(async () => { if (!chCmd) return; try { await chCmd.writeValue(new Uint8Array(bytes)); } catch (e) { console.warn(e); } });
+    return coda;
+  }
+  const stufa = (cmd, v) => invia([cmd, v & 255, (v >> 8) & 255]);
 
-autoCollega();
+  function statoConn(t, cls) { chip($('conn'), t, cls); }
+  async function collega(dev) {
+    device = dev;
+    device.removeEventListener('gattserverdisconnected', persa);
+    device.addEventListener('gattserverdisconnected', persa);
+    statoConn('Collegamento…', 'warn');
+    const srv = await device.gatt.connect();
+    const svc = await srv.getPrimaryService(SVC);
+    const chDati = await svc.getCharacteristic(CH_DATI);
+    chCmd = await svc.getCharacteristic(CH_CMD);
+    chDati.addEventListener('characteristicvaluechanged', (e) => leggi(e.target.value));
+    await chDati.startNotifications();
+    try {
+      const chT = await svc.getCharacteristic(CH_TIMER);
+      chT.addEventListener('characteristicvaluechanged', (e) => leggiTimer(e.target.value));
+      await chT.startNotifications();
+      leggiTimer(await chT.readValue());
+    } catch (e) { console.warn('timer', e); }
+    connesso = true; statoConn('Online', 'ok'); $('bleBtn').style.display = 'none';
+    // ora del telefono (serve al timer) e orientamento della livella
+    const ora = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
+    await invia([103, ora & 255, (ora >> 8) & 255, (ora >> 16) & 255, (ora >>> 24) & 255]);
+    await invia([104, Math.max(0, $('lor').selectedIndex)]);
+    sessione();
+    render();
+  }
+  // collega la stufa all'ESP32 finche' l'app e' aperta (rinnovo ogni 2 minuti)
+  function sessione() { invia([100]); clearInterval(sessTimer); sessTimer = setInterval(() => invia([100]), 120000); }
+  function persa() {
+    chCmd = null; connesso = false; clearInterval(sessTimer);
+    statoConn('Offline', 'bad'); render();
+    if (voglio && device && !document.hidden) setTimeout(() => riprova(), 1500);
+  }
+  async function riprova(n) {
+    for (let i = 0; i < (n || 5) && voglio; i++) {
+      try { await collega(device); return; } catch (e) { statoConn('Riprovo…', 'warn'); await new Promise((r) => setTimeout(r, 2000)); }
+    }
+    statoConn('Offline', 'bad'); $('bleBtn').style.display = '';
+  }
+  async function scegli() {
+    if (!navigator.bluetooth) { alertMsg('Apri con Chrome su Android: questo browser non ha il Bluetooth.'); return; }
+    try {
+      const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }], optionalServices: [SVC] });
+      voglio = true; await collega(dev);
+    } catch (e) { if (e.name !== 'NotFoundError') alertMsg('Collegamento non riuscito: ' + e.message); statoConn('Offline', 'bad'); }
+  }
+  $('bleBtn').onclick = scegli;
+  $('conn').onclick = () => { if (!connesso) scegli(); };
+  // all'apertura si ricollega da solo all'ultimo ESP32 usato (se Chrome lo permette)
+  async function autoCollega() {
+    statoConn('Offline', 'bad');
+    if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+    try { const d = await navigator.bluetooth.getDevices(); if (d.length) { device = d[0]; $('bleBtn').style.display = 'none'; await riprova(8); } } catch (e) { console.warn(e); }
+  }
+  // app in background: libera la stufa per la sua app
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (chCmd) invia([101]); clearInterval(sessTimer); }
+    else if (chCmd) sessione();
+    else if (device && voglio) riprova();
+  });
+  $('i_scol').onclick = () => { voglio = false; if (chCmd) invia([101]); setTimeout(() => { try { device && device.gatt.disconnect(); } catch (_) {} }, 300); $('bleBtn').style.display = ''; };
+
+  function leggi(dv) {
+    if (dv.byteLength < 20) return;
+    const s16 = (i) => { const v = dv.getInt16(i, true); return v === 0x7FFF ? NaN : v; };
+    const u16 = (i) => { const v = dv.getUint16(i, true); return v === 0xFFFF ? NaN : v; };
+    const fl = dv.getUint8(19);
+    u = { r: s16(0) / 10, p: s16(2) / 10, v: u16(4) / 100, a: s16(6) / 100, soc: u16(8) / 10, vm: u16(10) / 100,
+          st: dv.getUint8(12), err: dv.getUint8(13), cella: dv.getInt16(14, true) / 10, set: dv.getUint8(16), liv: dv.getUint8(17),
+          modo: dv.getUint8(18), stConn: !!(fl & 1), auto: !!(fl & 2), moving: !!(fl & 4), fresco: !!(fl & 8), ora: !!(fl & 16), upd: !!(fl & 32) };
+    lastData = Date.now();
+    if (connesso) statoConn('Online', 'ok');
+    render();
+  }
+  function leggiTimer(dv) {
+    if (dv.byteLength < 6) return;
+    timer = { on: dv.getUint8(0) === 1, h: dv.getUint8(1), m: dv.getUint8(2), t: dv.getUint8(3), d: dv.getUint16(4, true) };
+    render();
+  }
+
+  // ================= disegno =================
+  let pendingMode = null, pendingT = null, t1dirty = false;
+  function render() {
+    if (!u) { $('h_lvlg').innerHTML = homeLvlSvg(0, 0, [0, 0, 0, 0], false, true); return; }
+    const soc = u.soc, v = u.v, a = u.a, w = isFinite(v) && isFinite(a) ? v * a : NaN;
+    // autonomia stimata: Ah rimasti (batteria da 100 Ah) / corrente
+    const ttg = isFinite(soc) && isFinite(a) && a < -0.3 ? soc / Math.abs(a) * 60 : NaN;
+    const ringCol = !isFinite(soc) || soc > 40 ? 'var(--ring)' : soc > 20 ? 'var(--warn)' : 'var(--bad)';
+    const off = isFinite(soc) ? (339 * (1 - Math.min(100, Math.max(0, soc)) / 100)).toFixed(0) : 339;
+    const ttgTxt = isFinite(ttg) ? (ttg >= 120 ? Math.round(ttg / 60) + ' h' : Math.round(ttg) + ' min') : (isFinite(w) && w > 5 ? 'in carica' : isFinite(w) ? '∞' : '--');
+    ['h_', ''].forEach((p) => {
+      $(p + 'soc').textContent = isFinite(soc) ? Math.round(soc) + '%' : '--%';
+      $(p === 'h_' ? 'h_ring' : 'ring').setAttribute('stroke-dashoffset', off);
+      $(p === 'h_' ? 'h_ring' : 'ring').setAttribute('stroke', ringCol);
+      $(p + 'w').textContent = isFinite(w) ? Math.abs(Math.round(w)) + ' W' : '--';
+      $(p + 'ttg').textContent = ttgTxt;
+      $(p + 'v').textContent = f(v, 2, ' V');
+      $(p + 'a').textContent = isFinite(a) ? f(Math.abs(a), 1, ' A') : '--';
+      $(p + 'a').style.color = !isFinite(a) || Math.abs(a) < 0.3 ? 'var(--tx)' : a > 0 ? 'var(--ok)' : 'var(--blue)';
+      const bw = isFinite(a) ? Math.min(50, Math.sqrt(Math.abs(a) / 30) * 50) : 0;
+      const bar = $(p === 'h_' ? 'h_bar' : 'bar');
+      bar.style.width = bw + '%'; bar.style.left = isFinite(a) && a > 0 ? '50%' : (50 - bw) + '%';
+      bar.style.background = isFinite(a) && a > 0 ? 'var(--ok)' : 'var(--blue)';
+    });
+    ['bst', 'h_dir'].forEach((id) => {
+      if (!isFinite(a)) chip($(id), '--');
+      else if (a >= 0.3) chip($(id), '▲ Entra corrente', 'ok');
+      else if (a <= -0.3) chip($(id), '▼ Esce corrente', 'blue');
+      else chip($(id), '● Ferma');
+    });
+    traccia(a);
+    if (isFinite(ttg) && isFinite(w) && w < -5) {
+      const fine = new Date(Date.now() + ttg * 60000);
+      const gg = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'][fine.getDay()];
+      const oggi = new Date().toDateString() === fine.toDateString();
+      $('ttg2').textContent = 'fino a ' + (oggi ? 'oggi' : gg) + ' ' + fine.getHours() + ':' + String(fine.getMinutes()).padStart(2, '0');
+    } else $('ttg2').textContent = isFinite(w) && w > 5 ? 'sta caricando' : isFinite(w) ? 'consumo quasi zero' : '';
+    $('ahbar').style.width = isFinite(soc) ? Math.min(100, Math.max(0, soc)) + '%' : '0';
+    $('ahbar').style.background = ringCol;
+    $('ahrem').textContent = isFinite(soc) ? '≈ ' + Math.round(soc) + ' Ah di 100' : '--';
+    $('ah').textContent = isFinite(soc) ? 'Usati ≈ ' + Math.round(100 - soc) + ' Ah dalla carica completa' : '--';
+    const vm = u.vm;
+    let vt = '--', vc = '';
+    if (isFinite(vm)) { if (vm >= 13.3) { vt = 'in carica'; vc = 'ok'; } else if (vm >= 12.2) { vt = 'OK'; vc = 'ok'; } else if (vm >= 11.9) { vt = 'bassa'; vc = 'warn'; } else { vt = 'scarica'; vc = 'bad'; } }
+    $('h_vm').textContent = $('vm').textContent = f(vm, 2, ' V');
+    chip($('h_vm_c'), vt, vc);
+    if (!isFinite(vm)) chip($('vmst'), '--');
+    else if (vm >= 13.3) chip($('vmst'), 'motore acceso / in carica', 'blue');
+    else if (vm >= 12.6) chip($('vmst'), 'carica', 'ok');
+    else if (vm >= 12.2) chip($('vmst'), 'discreta', 'warn');
+    else chip($('vmst'), 'scarica', 'bad');
+    if (isFinite(vm)) { $('vmpt').style.display = 'block'; $('vmpt').style.left = Math.min(100, Math.max(0, (vm - 11.5) / 3 * 100)) + '%'; }
+
+    // ----- stufa -----
+    const on = u.stConn;
+    $('h_heat').textContent = on ? 'Collegata' : 'Libera';
+    chip($('h_heat_c'), on ? 'ESP32' : 'app', on ? 'ok' : '');
+    chip($('hst'), on ? '● collegata' : '○ non collegata', on ? 'ok' : 'warn');
+    $('s_avv').style.display = on && u.fresco ? 'none' : 'flex';
+    const sStato = !u.fresco ? '--' : u.err ? 'ERRORE E' + u.err : (FASI[u.st] || 'Fase ' + u.st);
+    const sCell = u.fresco ? u.cella : NaN, sTgt = u.fresco ? u.set : NaN, sLiv = u.fresco ? u.liv : NaN;
+    $('s_cell').textContent = f(sCell, 1, ' °C');
+    $('s_tgt').textContent = 'In cellula' + (meteo ? ' · fuori ' + Math.round(meteo.t) + ' °C' : '');
+    chip($('s_stato'), sStato, sStato.startsWith('ERRORE') ? 'bad' : sStato === 'In funzione' ? 'warn' : sStato === 'Spenta' ? '' : 'blue');
+    const livMode = u.fresco && u.modo === 1;
+    $('s_det').textContent = u.fresco ? (livMode ? 'modo livello' : 'modo temperatura') + ' · livello ' + u.liv : '--';
+    if (timer) {
+      const tOra = String(timer.h).padStart(2, '0') + ':' + String(timer.m).padStart(2, '0');
+      if (!t1dirty) { $('t1ora').value = tOra; $('t1dur').value = String(timer.d); $('t1temp').value = String(timer.t); }
+      $('t1st').textContent = timer.on ? 'Alle ' + tOra + ' a ' + timer.t + ' °C' + (timer.d > 0 ? ', per ' + (timer.d >= 60 ? (timer.d / 60).toString().replace('.', ',') + ' h' : timer.d + ' min') : '') : 'Nessuna';
+      chip($('t1c'), timer.on ? 'attivo' : 'spento', timer.on ? 'warn' : '');
+      $('t1go').textContent = timer.on ? 'Annulla accensione programmata' : 'Programma accensione';
+      $('t1go').style.background = timer.on ? 'var(--tx2)' : 'var(--warn)';
+    }
+    $('clk').textContent = u.ora ? "Ora dell'ESP32: presa dal telefono ✓" : "L'ESP32 non ha ancora l'ora: riapri l'app per dargliela";
+    if (pendingMode === null) { $('md_t').classList.toggle('on', !livMode); $('md_l').classList.toggle('on', livMode); }
+    $('tset_l').textContent = livMode ? 'livello (1-10)' : 'impostata';
+    if (pendingT === null) $('tset').textContent = livMode ? (isFinite(sLiv) ? 'Livello ' + Math.round(sLiv) : '--') : (isFinite(sTgt) ? Math.round(sTgt) + ' °C' : '--');
+    const livNow = pendingMode ? pendingMode === 'Livello' : livMode;
+    $('s_autoc').style.display = livNow ? 'none' : 'flex';
+    if (!$('s_auto').disabled) {
+      $('s_auto').textContent = !u.fresco ? '--' : u.auto ? 'Attivo' : 'Spento';
+      $('s_auto').style.background = u.fresco && u.auto ? 'var(--okbg)' : 'var(--card)';
+      $('s_auto').style.color = u.fresco && u.auto ? 'var(--ok)' : 'var(--tx)';
+    }
+    const acc = sStato !== '--' && sStato !== 'Spenta' && sStato !== 'Spegnimento';
+    if (!$('pwr').disabled) { $('pwr').textContent = acc ? 'Spegni' : 'Accendi'; $('pwr').style.background = acc ? 'var(--bad)' : 'var(--warn)'; }
+    if (sStato !== '--') {
+      $('h_heat').textContent = sStato.startsWith('ERRORE') ? sStato.replace('ERRORE ', '') : sStato === 'In funzione' ? (livMode ? f(sCell, 1, '°') + ' · liv ' + Math.round(sLiv) : f(sCell, 1, '°') + ' → ' + Math.round(sTgt) + '°') : sStato;
+      chip($('h_heat_c'), sStato === 'In funzione' ? 'accesa' : sStato === 'Spenta' ? 'spenta' : sStato.startsWith('ERRORE') ? 'errore' : 'avvio', sStato.startsWith('ERRORE') ? 'bad' : sStato === 'In funzione' ? 'warn' : '');
+    }
+
+    // ----- livella -----
+    if (!isFinite(u.r) || !isFinite(u.p)) { $('h_lvlg').innerHTML = homeLvlSvg(0, 0, [0, 0, 0, 0], false, true); chip($('h_lvl_c'), '--'); }
+    renderLevel();
+
+    // ----- info -----
+    $('i_conn').textContent = connesso ? 'Bluetooth collegato' : 'non collegato';
+    $('i_dev').textContent = device ? (device.name || 'esp-bolla') : '--';
+    $('i_last').textContent = lastData ? new Date(lastData).toLocaleTimeString('it-IT') : '--';
+    $('i_clk').textContent = u.ora ? 'presa dal telefono' : 'non impostata';
+    if (u.upd) $('fwst').textContent = 'Wi-Fi esp-bolla-update ACCESO: collegati e apri http://192.168.4.1';
+
+    // ----- avvisi -----
+    const al = [];
+    if (isFinite(soc) && soc <= 20) al.push(['bad', 'Batteria servizi al ' + Math.round(soc) + '%']);
+    else if (isFinite(soc) && soc <= 35) al.push(['warn', 'Batteria servizi al ' + Math.round(soc) + '%']);
+    if (isFinite(vm) && vm < 11.9) al.push(['bad', 'Batteria motore scarica (' + f(vm, 1, ' V') + ')']);
+    else if (isFinite(vm) && vm < 12.2) al.push(['warn', 'Batteria motore bassa (' + f(vm, 1, ' V') + ')']);
+    if (!isFinite(v)) al.push(['', 'SmartShunt: nessun dato']);
+    const box = $('alert');
+    if (al.length) { box.style.display = 'flex'; box.className = 'alert ' + al[0][0]; box.innerHTML = I(P.warn, 18) + '<span>' + al.map((x) => x[1]).join(' · ') + '</span>'; }
+    else box.style.display = 'none';
+  }
+  function alertMsg(t) { const b = $('alert'); b.style.display = 'flex'; b.className = 'alert bad'; b.innerHTML = I(P.warn, 18) + '<span>' + t + '</span>'; }
+  const isOn = (k) => (k === 'livellainmovimento' ? !!(u && u.moving) : false);
+  const num = (k) => (!u ? NaN : k === 'livellalaterale' ? u.r : k === 'livellalongitudinale' ? u.p : NaN);
+
+  // ---------- grafico corrente: punti salvati nel telefono (nessun carico per l'ESP32) ----------
+  let storia = [];
+  try { storia = JSON.parse(localStorage.getItem('osv_a') || '[]'); } catch (_) {}
+  let ultimoPunto = 0;
+  function traccia(a) {
+    const now = Date.now();
+    if (isFinite(a) && now - ultimoPunto >= 10000) {
+      ultimoPunto = now; storia.push([now, Math.round(a * 10) / 10]);
+      try { localStorage.setItem('osv_a', JSON.stringify(storia)); } catch (_) {}
+    }
+    storia = storia.filter((x) => now - x[0] < 1800000);
+    if (curPage !== 'bat') return;
+    const g = $('graf');
+    if (storia.length < 2) { g.innerHTML = '<text x="150" y="50" text-anchor="middle" font-size="11" fill="var(--tx2)">Il grafico si riempie mentre la pagina è aperta</text>'; $('gr_mm').textContent = ''; return; }
+    const vals = storia.map((x) => x[1]), mx = Math.max(2, ...vals.map(Math.abs));
+    const X = (t) => (300 * (1 - (now - t) / 1800000)).toFixed(1), Y = (v) => (45 - v / mx * 40).toFixed(1);
+    const pts = storia.map((x) => X(x[0]) + ',' + Y(x[1])).join(' ');
+    const x0 = X(storia[0][0]), x1 = X(storia[storia.length - 1][0]);
+    g.innerHTML = `<defs><clipPath id="cs"><rect x="0" y="0" width="300" height="45"/></clipPath><clipPath id="cg"><rect x="0" y="45" width="300" height="45"/></clipPath></defs>
+      <polygon points="${x0},45 ${pts} ${x1},45" fill="var(--ok)" opacity=".18" clip-path="url(#cs)"/>
+      <polygon points="${x0},45 ${pts} ${x1},45" fill="var(--blue)" opacity=".18" clip-path="url(#cg)"/>
+      <line x1="0" y1="45" x2="300" y2="45" stroke="var(--tx2)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+      <polyline points="${pts}" fill="none" stroke="var(--ok)" stroke-width="2" clip-path="url(#cs)" vector-effect="non-scaling-stroke"/>
+      <polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2" clip-path="url(#cg)" vector-effect="non-scaling-stroke"/>`;
+    const mxIn = Math.max(0, ...vals), mxOut = Math.max(0, ...vals.map((v) => -v));
+    $('gr_mm').textContent = 'max ' + (mxIn > 0.3 ? '+' + f(mxIn, 1, '') + ' ' : '') + (mxOut > 0.3 ? '−' + f(mxOut, 1, '') : '') + ' A';
+  }
+
+  // Osvaldo (Arca 3.9 mansardato su Ducato 230) disegnato a linee dalle foto
+  function dietro(col){return `
+  <rect x="12" y="13" width="40" height="44" rx="6" fill="var(--card)" stroke="${col}" stroke-width="2"/>
+  <path d="M13 19 H51" stroke="#C0392B" stroke-width="1.3" opacity=".8"/>
+  <rect x="13" y="38" width="38" height="4" fill="var(--tx2)" opacity=".35"/>
+  <rect x="23" y="22" width="18" height="10" rx="2.5" fill="var(--tx2)" opacity=".55"/>
+  <rect x="13" y="50" width="38" height="6" rx="1" fill="var(--tx2)" opacity=".7"/>
+  <rect x="14" y="45" width="4" height="3" rx="1" fill="#E08A1E"/><rect x="46" y="45" width="4" height="3" rx="1" fill="#E08A1E"/>
+  <rect x="15" y="56" width="9" height="10" rx="2.5" fill="var(--tx)"/><rect x="40" y="56" width="9" height="10" rx="2.5" fill="var(--tx)"/>`;}
+  function lato(col){return `
+  <path d="M77 18 Q77 16 79.5 16 H109 L111 13 H133 Q139 13 139.5 19 V22 Q139 26 134 27 L123 29 L129.5 39.5 L141 43 Q144.5 44 144.5 48 V57 H77 Z" fill="var(--card)" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M80 14.3 H108" stroke="var(--tx2)" stroke-width="1" opacity=".6"/>
+  <path d="M78 19.5 H138" stroke="#C0392B" stroke-width="1.3" opacity=".8"/>
+  <rect x="78" y="38" width="39" height="4" fill="var(--tx2)" opacity=".35"/>
+  <path d="M118 29.5 V57" stroke="var(--tx2)" stroke-width="1" opacity=".6"/>
+  <path d="M120 31 L127.5 39.5 H120 Z" fill="var(--tx2)" opacity=".55"/>
+  <rect x="84" y="23" width="13" height="9" rx="2.5" fill="var(--tx2)" opacity=".55"/>
+  <rect x="102" y="23.5" width="10" height="8" rx="2.5" fill="var(--tx2)" opacity=".55"/>
+  <rect x="77.5" y="51" width="40" height="6" fill="var(--tx2)" opacity=".7"/>
+  <rect x="135" y="50" width="9.5" height="7" rx="1.5" fill="var(--tx2)" opacity=".7"/>
+  <rect x="140" y="44.5" width="3" height="2.5" rx="1" fill="#F2C14E"/>
+  <circle cx="93" cy="59" r="6.5" fill="var(--tx)"/><circle cx="93" cy="59" r="2.6" fill="var(--mute)"/>
+  <circle cx="129" cy="59" r="6.5" fill="var(--tx)"/><circle cx="129" cy="59" r="2.6" fill="var(--mute)"/>`;}
+  function homeLvlSvg(r, p, need, ok, none) {
+    const col = none ? 'var(--tx2)' : ok ? 'var(--ok)' : 'var(--warn)';
+    if (LVL_STYLE === 'bolla') {
+      const k = 6; let bx = -r * k, by = p * k; const d = Math.hypot(bx, by); if (d > 24) { bx = bx / d * 24; by = by / d * 24; }
+      return `<svg width="150" height="76" viewBox="0 0 150 76">
+        <circle cx="75" cy="38" r="34" fill="var(--mute)" stroke="var(--line)" stroke-width="2"/>
+        <line x1="41" y1="38" x2="109" y2="38" stroke="var(--line)"/><line x1="75" y1="4" x2="75" y2="72" stroke="var(--line)"/>
+        <circle cx="75" cy="38" r="11" fill="none" stroke="var(--tx2)" stroke-width="1.5" stroke-dasharray="3 3"/>
+        ${none ? '' : `<circle cx="${(75 + bx).toFixed(1)}" cy="${(38 + by).toFixed(1)}" r="9" fill="${col}" opacity=".9"/>`}
+      </svg>`;
+    }
+    if (LVL_STYLE === 'sagome') {
+      const a = Math.max(-12, Math.min(12, r * 4)), b = Math.max(-12, Math.min(12, p * 4));
+      return `<svg width="100%" style="max-width:300px" viewBox="0 0 150 72">
+        <line x1="4" y1="66" x2="60" y2="66" stroke="var(--line)" stroke-width="2"/><line x1="70" y1="66" x2="148" y2="66" stroke="var(--line)" stroke-width="2"/>
+        <g transform="rotate(${a.toFixed(1)} 32 66)">${dietro(col)}</g><g transform="rotate(${b.toFixed(1)} 110 66)">${lato(col)}</g>
+        <text x="32" y="7" text-anchor="middle" font-size="7" fill="var(--tx2)">dietro</text><text x="110" y="7" text-anchor="middle" font-size="7" fill="var(--tx2)">lato</text>
+      </svg>`;
+    }
+    // 'camper': vista dall'alto, muso in alto; ruote da alzare colorate con i cm
+    const W = [[46, 14], [98, 14], [46, 50], [98, 50]];
+    const wheels = W.map(([x, y], i) => {
+      const cm = Math.round(need[i]); const up = !none && cm >= 1;
+      const tx = i % 2 ? x + 12 : x - 6, an = i % 2 ? 'start' : 'end';
+      return `<rect x="${x}" y="${y}" width="6" height="13" rx="2" fill="${up ? 'var(--warn)' : none ? 'var(--line)' : ok ? 'var(--ok)' : 'var(--tx2)'}"/>` +
+        (up ? `<text x="${tx}" y="${y + 11}" text-anchor="${an}" font-size="13" font-weight="600" fill="var(--warn)">+${cm}</text>` : '');
+    }).join('');
+    return `<svg width="150" height="76" viewBox="0 0 150 76">
+      <rect x="52" y="4" width="46" height="68" rx="8" fill="var(--mute)" stroke="${col}" stroke-width="2"/>
+      <path d="M56 18 Q75 8 94 18" fill="none" stroke="var(--tx2)" stroke-width="1.5"/>
+      <rect x="60" y="30" width="30" height="34" rx="3" fill="none" stroke="var(--line)"/>
+      ${wheels}
+    </svg>`;
+  }
+  function renderLevel() {
+    const r = num('livellalaterale'), p = num('livellalongitudinale');
+    if (!isFinite(r) || !isFinite(p)) return;
+    const k = 8, rr = Math.max(-28, Math.min(28, -r * k)), pp = Math.max(-28, Math.min(28, p * k));
+    let bx = rr, by = pp; const dd = Math.hypot(bx, by); if (dd > 28) { bx = bx / dd * 28; by = by / dd * 28; }
+    // tolleranze: <=0,5 gradi in bolla, <=1,5 si vive bene, oltre 3 il frigo ad assorbimento lavora male
+    const mxg = Math.max(Math.abs(r), Math.abs(p));
+    const ok = mxg <= 0.5, buono = mxg <= 1.5, frigo = mxg > 3;
+    $('lbub').setAttribute('cx', (110 + bx).toFixed(1)); $('lbub').setAttribute('cy', (230 + by).toFixed(1));
+    $('lbub').setAttribute('fill', buono ? 'var(--ok)' : mxg > 3 ? 'var(--bad)' : 'var(--warn)');
+    const lcol = buono ? 'var(--ok)' : frigo ? 'var(--bad)' : 'var(--warn)';
+    $('lrear').innerHTML = dietro(lcol); $('lside').innerHTML = lato(lcol);
+    $('lrear').setAttribute('transform', 'rotate(' + Math.max(-15, Math.min(15, r * 4)).toFixed(1) + ' 32 66)');
+    $('lside').setAttribute('transform', 'rotate(' + Math.max(-15, Math.min(15, p * 4)).toFixed(1) + ' 110 66)');
+    $('lrtxt').textContent = Math.abs(r) < 0.3 ? 'in piano' : f(Math.abs(r), 1, '°') + ' pende a ' + (r > 0 ? 'destra' : 'sinistra');
+    $('lptxt').textContent = Math.abs(p) < 0.3 ? 'in piano' : f(Math.abs(p), 1, '°') + ' muso in ' + (p > 0 ? 'basso' : 'alto');
+    // centimetri da alzare: lato basso + asse basso
+    const hr = CARREGGIATA * Math.tan(Math.abs(r) * Math.PI / 180), hp = PASSO * Math.tan(Math.abs(p) * Math.PI / 180);
+    const need = [0, 1, 2, 3].map((i) => {
+      const destra = i % 2 === 1, davanti = i < 2; let h = 0;
+      if (Math.abs(r) >= 0.3 && destra === (r > 0)) h += hr;
+      if (Math.abs(p) >= 0.3 && davanti === (p > 0)) h += hp;
+      return h;
+    });
+    const nomi = ['davanti a sinistra', 'davanti a destra', 'dietro a sinistra', 'dietro a destra'], parts = [];
+    need.forEach((h, i) => {
+      const cm = Math.round(h);
+      $('lt' + i).textContent = cm >= 1 ? '+' + cm : '';
+      $('lw' + i).setAttribute('fill', cm >= 1 ? 'var(--warn)' : 'var(--tx2)');
+      if (cm >= 1) parts.push(nomi[i] + ' +' + cm + ' cm');
+    });
+    const m = $('lmsg');
+    const moving = isOn('livellainmovimento');
+    const gr = f(mxg, 1, '°');
+    m.textContent = moving ? 'In movimento… (ultimo valore da fermo)' :
+      ok || !parts.length ? 'In bolla ✓' :
+      buono ? 'Va bene così (' + gr + ') · per la bolla perfetta alza ' + parts.join(', ') :
+      (frigo ? 'Troppo storto (' + gr + '): il frigo lavora male! Alza ' : 'Storto (' + gr + '): alza ') + parts.join(', ');
+    const tono = moving ? 'mute' : ok || !parts.length || buono ? 'ok' : frigo ? 'bad' : 'warn';
+    m.style.background = tono === 'mute' ? 'var(--mute)' : 'var(--' + tono + 'bg)';
+    m.style.color = tono === 'mute' ? 'var(--tx2)' : 'var(--' + tono + ')';
+    // Home: solo disegno
+    $('h_lvlg').innerHTML = homeLvlSvg(r, p, need, ok || buono || !parts.length, false);
+    const mx = Math.round(Math.max(...need));
+    if (moving) chip($('h_lvl_c'), 'in marcia');
+    else if (ok || !parts.length) chip($('h_lvl_c'), 'in bolla', 'ok');
+    else if (buono) chip($('h_lvl_c'), 'va bene', 'ok');
+    else chip($('h_lvl_c'), frigo ? 'troppo storto' : 'storto', frigo ? 'bad' : 'warn');
+  }
+
+
+
+  setInterval(() => {
+    const t = lastData ? new Date(lastData).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : null;
+    $('upd').textContent = 'Arca 3.9 · ' + (t ? 'aggiornato ' + t : (connesso ? 'in attesa di dati…' : 'tocca Collega'));
+    if (connesso && lastData && Date.now() - lastData > 10000) statoConn('Nessun dato', 'warn');
+  }, 2000);
+
+  // ================= comandi =================
+  function fatto(btn) {
+    if (!btn) return;
+    const o = btn.textContent; btn.textContent = connesso ? 'Fatto ✓' : 'Non collegato'; btn.disabled = true;
+    setTimeout(() => { btn.textContent = o; btn.disabled = false; render(); }, 1500);
+  }
+  $('pwr').onclick = () => {
+    const acc = $('pwr').textContent === 'Spegni';
+    if (acc && !confirm('Spegnere la stufa?')) return;
+    stufa(3, acc ? 0 : 1); fatto($('pwr'));
+  };
+  let tTimer = null;
+  function stepT(d) {
+    if (!u || !u.fresco) return;
+    const liv = (pendingMode || (u.modo === 1 ? 'Livello' : 'Termostato')) === 'Livello';
+    const cur = pendingT !== null ? pendingT : (liv ? u.liv : u.set);
+    pendingT = liv ? Math.min(10, Math.max(1, cur + d)) : Math.min(36, Math.max(8, cur + d));
+    $('tset').textContent = liv ? 'Livello ' + pendingT : pendingT + ' °C';
+    clearTimeout(tTimer);
+    tTimer = setTimeout(() => { stufa(4, pendingT); setTimeout(() => { pendingT = null; render(); }, 8000); }, 900);
+  }
+  function setMode(liv) {
+    pendingMode = liv ? 'Livello' : 'Termostato'; pendingT = null;
+    $('md_t').classList.toggle('on', !liv); $('md_l').classList.toggle('on', liv);
+    $('tset_l').textContent = liv ? 'livello (1-10)' : 'impostata'; $('tset').textContent = '…';
+    stufa(2, liv ? 1 : 2);
+    setTimeout(() => { pendingMode = null; render(); }, 8000);
+  }
+  $('md_t').onclick = () => setMode(false);
+  $('md_l').onclick = () => setMode(true);
+  $('tmin').onclick = () => stepT(-1);
+  $('tplus').onclick = () => stepT(1);
+  $('s_auto').onclick = () => { if (u && u.fresco) { stufa(18, u.auto ? 0 : 1); fatto($('s_auto')); } };
+  $('t1ora').addEventListener('input', () => { t1dirty = true; });
+  $('t1dur').addEventListener('change', () => { t1dirty = true; });
+  $('t1temp').addEventListener('change', () => { t1dirty = true; });
+  $('t1go').onclick = () => {
+    if (timer && timer.on) { invia([105, 0, timer.h, timer.m, timer.t, timer.d & 255, timer.d >> 8]); fatto($('t1go')); return; }
+    const ora = $('t1ora').value;
+    if (!/^\d{2}:\d{2}$/.test(ora)) { alertMsg("Scegli prima l'ora"); return; }
+    const [h, m] = ora.split(':').map(Number), d = +$('t1dur').value;
+    invia([105, 1, h, m, +$('t1temp').value, d & 255, d >> 8]);
+    t1dirty = false; fatto($('t1go'));
+  };
+  // livella
+  try { const o = localStorage.getItem('osv_or'); if (o !== null) $('lor').selectedIndex = +o; } catch (_) {}
+  $('lzero').onclick = () => { if (confirm('Osvaldo è in piano? Imposto lo zero della livella.')) { invia([102]); fatto($('lzero')); } };
+  $('lor').addEventListener('change', () => { try { localStorage.setItem('osv_or', $('lor').selectedIndex); } catch (_) {} invia([104, $('lor').selectedIndex]); });
+  // aggiornamento firmware
+  $('fwgo').onclick = () => {
+    if (!connesso) { $('fwst').textContent = 'Prima collegati a Osvaldo.'; return; }
+    if (!confirm('Accendo il Wi-Fi di aggiornamento per 10 minuti?')) return;
+    invia([106]); $('fwst').textContent = 'Wi-Fi in accensione… collegati a esp-bolla-update e apri http://192.168.4.1';
+  };
+
+  const startTab = (location.hash || '').slice(1);
+  if (['home', 'bat', 'stufa', 'lvl', 'info'].includes(startTab)) go(startTab);
+
+  window._osv = { leggi, leggiTimer, go };
+  // ---------- temperatura esterna: posizione stimata dalla connessione + Open-Meteo (dal telefono) ----------
+  async function aggiornaMeteo() {
+    if (document.hidden) return;
+    try {
+      const pos = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json();
+      const lat = Number(pos.latitude), lon = Number(pos.longitude);
+      if (!isFinite(lat) || !isFinite(lon)) return;
+      const m = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lon.toFixed(3) + '&current=temperature_2m&timezone=auto')).json();
+      const t = Number(m && m.current && m.current.temperature_2m); if (!isFinite(t)) return;
+      meteo = { t, luogo: pos.city || '' };
+      const el = $('meteo');
+      el.textContent = 'fuori ' + f(t, 0, ' °C') + (meteo.luogo ? ' · ' + meteo.luogo : '');
+      el.style.display = '';
+      render();
+    } catch (_) { /* senza internet: niente temperatura esterna */ }
+  }
+  setTimeout(aggiornaMeteo, 2000);
+  setInterval(aggiornaMeteo, 15 * 60000);
+
+  autoCollega();
+})();
 </script>
 </body>
 </html>
