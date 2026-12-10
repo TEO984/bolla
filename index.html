@@ -211,6 +211,16 @@
       <button class="btn" id="t1go" style="background:var(--warn)">Programma accensione</button>
       <div class="sub" style="margin-top:6px">Parte una volta sola, poi si disattiva da solo.</div>
     </div>
+    <h2 style="margin-top:18px">Modalità notte</h2>
+    <div class="c">
+      <div class="top"><div><div class="l">Ogni giorno, in automatico</div><div class="n" style="font-size:16px" id="ntst">--</div></div><span class="chip" id="ntc">--</span></div>
+      <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-top:8px">
+        <span class="l">🌙 Notte</span><input type="time" id="nt_i" value="21:45" style="font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)"><select id="nt_tn" style="font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)"><option value="8">8 °C</option><option value="9">9 °C</option><option value="10">10 °C</option><option value="11">11 °C</option><option value="12">12 °C</option><option value="13">13 °C</option><option value="14">14 °C</option><option value="15">15 °C</option><option value="16">16 °C</option><option value="17">17 °C</option><option value="18">18 °C</option><option value="19" selected>19 °C</option><option value="20">20 °C</option><option value="21">21 °C</option><option value="22">22 °C</option><option value="23">23 °C</option><option value="24">24 °C</option><option value="25">25 °C</option><option value="26">26 °C</option><option value="27">27 °C</option><option value="28">28 °C</option><option value="29">29 °C</option><option value="30">30 °C</option><option value="31">31 °C</option><option value="32">32 °C</option><option value="33">33 °C</option><option value="34">34 °C</option><option value="35">35 °C</option><option value="36">36 °C</option></select>
+        <span class="l">☀️ Giorno</span><input type="time" id="nt_f" value="07:30" style="font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)"><select id="nt_tg" style="font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)"><option value="8">8 °C</option><option value="9">9 °C</option><option value="10">10 °C</option><option value="11">11 °C</option><option value="12">12 °C</option><option value="13">13 °C</option><option value="14">14 °C</option><option value="15">15 °C</option><option value="16">16 °C</option><option value="17">17 °C</option><option value="18">18 °C</option><option value="19">19 °C</option><option value="20">20 °C</option><option value="21">21 °C</option><option value="22">22 °C</option><option value="23" selected>23 °C</option><option value="24">24 °C</option><option value="25">25 °C</option><option value="26">26 °C</option><option value="27">27 °C</option><option value="28">28 °C</option><option value="29">29 °C</option><option value="30">30 °C</option><option value="31">31 °C</option><option value="32">32 °C</option><option value="33">33 °C</option><option value="34">34 °C</option><option value="35">35 °C</option><option value="36">36 °C</option></select>
+      </div>
+      <button class="btn" id="ntgo" style="background:var(--blue)">Attiva modalità notte</button>
+      <div class="sub" style="margin-top:6px">Cambia solo la temperatura (la stufa resta accesa o spenta com'è). L'ESP32 prende l'ora dal telefono quando apri l'app.</div>
+    </div>
     <div class="sub" style="text-align:center;margin-top:4px" id="clk">Ora dell'ESP32: --</div>
   </section>
 
@@ -312,7 +322,7 @@
   const CH_CMD = 'b011a002-0e5a-4d1d-9a6e-0a5a1d0b011a';
   const CH_TIMER = 'b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a';
   let device = null, chCmd = null, sessTimer = null, connesso = false, lastData = 0;
-  let u = null, timer = null, meteo = null, voglio = true;
+  let u = null, timer = null, notte = null, ntdirty = false, meteo = null, voglio = true;
   let lisR = NaN, lisP = NaN, vedR = NaN, vedP = NaN;
 
   let coda = Promise.resolve();
@@ -453,6 +463,8 @@
   function leggiTimer(dv) {
     if (dv.byteLength < 6) return;
     timer = { on: dv.getUint8(0) === 1, h: dv.getUint8(1), m: dv.getUint8(2), t: dv.getUint8(3), d: dv.getUint16(4, true) };
+    notte = dv.byteLength >= 13 ? { on: dv.getUint8(6) === 1, ih: dv.getUint8(7), im: dv.getUint8(8), tn: dv.getUint8(9),
+                                     fh: dv.getUint8(10), fm: dv.getUint8(11), tg: dv.getUint8(12) } : null;
     render();
   }
 
@@ -530,6 +542,15 @@
       $('t1go').textContent = timer.on ? 'Annulla accensione programmata' : 'Programma accensione';
       $('t1go').style.background = timer.on ? 'var(--tx2)' : 'var(--warn)';
     }
+    // modalita' notte
+    const hm = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    if (notte) {
+      if (!ntdirty) { $('nt_i').value = hm(notte.ih, notte.im); $('nt_f').value = hm(notte.fh, notte.fm); $('nt_tn').value = String(notte.tn); $('nt_tg').value = String(notte.tg); }
+      $('ntst').textContent = notte.on ? hm(notte.ih, notte.im) + ' → ' + notte.tn + ' °C · ' + hm(notte.fh, notte.fm) + ' → ' + notte.tg + ' °C' : 'Spenta';
+      chip($('ntc'), notte.on ? 'attiva' : 'spenta', notte.on ? 'blue' : '');
+      $('ntgo').textContent = notte.on ? (ntdirty ? 'Salva modifiche' : 'Disattiva modalità notte') : 'Attiva modalità notte';
+      $('ntgo').style.background = notte.on && !ntdirty ? 'var(--tx2)' : 'var(--blue)';
+    } else { $('ntst').textContent = 'Serve il firmware aggiornato'; chip($('ntc'), '--'); }
     $('clk').textContent = u.ora ? "Ora dell'ESP32: presa dal telefono ✓" : "L'ESP32 non ha ancora l'ora: riapri l'app per dargliela";
     if (pendingMode === null) { $('md_t').classList.toggle('on', !livMode); $('md_l').classList.toggle('on', livMode); }
     $('tset_l').textContent = livMode ? 'livello (1-10)' : 'impostata';
@@ -760,6 +781,17 @@
     const [h, m] = ora.split(':').map(Number), d = +$('t1dur').value;
     invia([105, 1, h, m, +$('t1temp').value, d & 255, d >> 8]);
     t1dirty = false; fatto($('t1go'));
+  };
+  // modalita' notte
+  ['nt_i', 'nt_f'].forEach((id) => $(id).addEventListener('input', () => { ntdirty = true; render(); }));
+  ['nt_tn', 'nt_tg'].forEach((id) => $(id).addEventListener('change', () => { ntdirty = true; render(); }));
+  $('ntgo').onclick = () => {
+    const i = $('nt_i').value, fi = $('nt_f').value;
+    if (!/^\d{2}:\d{2}$/.test(i) || !/^\d{2}:\d{2}$/.test(fi)) { alertMsg('Scegli gli orari'); return; }
+    const [ih, im] = i.split(':').map(Number), [fh, fm] = fi.split(':').map(Number);
+    const attiva = !(notte && notte.on && !ntdirty);
+    invia([107, attiva ? 1 : 0, ih, im, +$('nt_tn').value, fh, fm, +$('nt_tg').value]);
+    ntdirty = false; fatto($('ntgo'));
   };
   // livella
   try { const o = localStorage.getItem('osv_or'); if (o !== null) $('lor').selectedIndex = +o; } catch (_) {}
