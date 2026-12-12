@@ -85,9 +85,9 @@
   .a-sum .a-row div{flex:1;background:rgba(255,255,255,.15);border-radius:14px;padding:10px;min-width:0}
   .a-sum small{display:block;font-size:11px;opacity:.85}.a-sum span{font-size:19px;font-weight:700;white-space:nowrap}
   /* 3 osvaldo */
-  .a-van{position:relative;margin:4px -4px 0}
+  .a-van{position:relative;margin:4px -4px 0;padding:46px 0 44px}
   .a-pin{position:absolute;background:var(--card);color:var(--tx);border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.18);white-space:nowrap}
-  .a-pin small{display:block;font-size:10px;font-weight:500;color:var(--tx2)}
+  .a-pin small{display:block;font-size:11px;font-weight:600;color:var(--tx);opacity:.75}
   /* 4 grandi */
   html[data-tema=grande]{color-scheme:light;--bg:#fff;--card:#fff;--tx:#000;--tx2:#333;--line:#000;--track:#ccc;--ok:#0a5c47;--okbg:#d9f2ea;--warn:#b54708;--warnbg:#fde9d4;--bad:#b00020;--badbg:#fde0e0;--blue:#0b4f9c;--bluebg:#dde9f9;--mute:#eee;--ring:#0a5c47}
   html[data-tema=grande] body{zoom:1.12} html[data-tema=grande] .c{border-width:2px}
@@ -101,7 +101,7 @@
   html[data-tema=vintage] .c{border:2px solid #7a3b1a;box-shadow:3px 3px 0 #d4612a}
   html[data-tema=vintage] body{background-image:linear-gradient(#e8a33d,#e8a33d),linear-gradient(#d4612a,#d4612a),linear-gradient(#7a3b1a,#7a3b1a);background-size:100% 5px;background-position:0 0,0 8px,0 16px;background-repeat:no-repeat;padding-top:30px}
   /* 6 lista */
-  html[data-tema=lista]{color-scheme:light;--bg:#f2f2f7;--card:#fff;--tx:#111;--tx2:#8a8a8e;--line:#e5e5ea;--track:#e5e5ea;--ok:#007aff;--okbg:#e5f0ff;--warn:#ff9500;--warnbg:#fff3e0;--bad:#ff3b30;--badbg:#ffe5e3;--blue:#5856d6;--bluebg:#ecebfb;--mute:#ececf1;--ring:#34c759}
+  html[data-tema=lista]{color-scheme:light;--bg:#f2f2f7;--card:#fff;--tx:#111;--tx2:#8a8a8e;--line:#e5e5ea;--track:#e5e5ea;--ok:#007aff;--okbg:#e5f0ff;--warn:#b45309;--warnbg:#fff3e0;--bad:#ff3b30;--badbg:#ffe5e3;--blue:#5856d6;--bluebg:#ecebfb;--mute:#ececf1;--ring:#34c759}
   html[data-tema=lista] .c{border:none;border-radius:14px}
   .a-gt{font-size:12px;color:var(--tx2);text-transform:uppercase;margin:8px 0 6px 14px}
   .a-grp{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:12px}
@@ -129,7 +129,7 @@
   .a-m{max-width:85%;background:var(--card);border-radius:4px 14px 14px 14px;padding:9px 12px;margin:0 0 8px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px rgba(0,0,0,.1)}
   .a-m b{white-space:nowrap}
   .a-qk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .a-qk span{background:var(--card);border:1px solid var(--ok);color:var(--ok);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:600;cursor:pointer}
+  .a-qk>span{background:var(--card);border:1px solid var(--ok);color:var(--ok);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:600;cursor:pointer}
   /* 10 display */
   html[data-tema=display]{color-scheme:dark;--bg:#2a2d24;--card:#34382c;--tx:#e6ecd0;--tx2:#a3ab88;--line:#4a4f3e;--track:#4a4f3e;--ok:#a6e05a;--okbg:#2f3d1c;--warn:#f0c040;--warnbg:#3d3416;--bad:#ff7b6b;--badbg:#3d1f1a;--blue:#9fd4c8;--bluebg:#1e3a35;--mute:#3b3f33;--ring:#a6e05a;--btntx:#1d2a10}
   html[data-tema=display] body{font-family:ui-monospace,"Courier New",monospace}
@@ -138,7 +138,7 @@
   .a-lcd .a-l:last-child{border-bottom:none}.a-lcd .a-l b{font-size:17px;text-align:right}
   .a-lcd .a-big{font-size:52px;text-align:center;letter-spacing:4px}
   .a-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-  .a-keys span{background:#3b3f33;border-bottom:4px solid #15170f;border-radius:8px;text-align:center;padding:14px 0;font-weight:700;color:#e6e6d0;cursor:pointer}
+  .a-keys>span{background:#3b3f33;border-bottom:4px solid #15170f;border-radius:8px;text-align:center;padding:14px 0;font-weight:700;color:#e6e6d0;cursor:pointer}
 </style>
 <script>try{const t=localStorage.getItem('osv_tema');if(t&&t!=='classico')document.documentElement.dataset.tema=t}catch(_){}</script>
 </head>
@@ -877,10 +877,10 @@
     pulita: { hide: false, h: `<div class="a-sum a-tap" data-go="bat"><b>Osvaldo</b><div style="font-size:14px;opacity:.9">${V('dir')} · ${V('heat')}</div>
       <div class="a-row"><div><small>Batteria</small>${V('soc')}</div><div><small>Dentro</small>${V('cell')}</div><div><small>Livella</small>${V('lvl')}</div></div></div>` },
     osvaldo: { hide: true, h: `<div style="font-size:13px;color:var(--tx2)">Tocca una parte del camper</div><div class="a-van">${VAN}
-      <div class="a-pin a-tap" data-go="bat" style="left:5%;top:8%">🔋 ${V('soc')}<small>${V('dir')}</small></div>
-      <div class="a-pin a-tap" data-go="stufa" style="left:38%;top:0">🔥 ${V('cell')}<small>${V('heat')}</small></div>
-      <div class="a-pin a-tap" data-go="bat" style="left:64%;top:24%">🚐 ${V('vm')}<small>motore</small></div>
-      <div class="a-pin a-tap" data-go="lvl" style="left:26%;top:62%">◎ ${V('lvl')}<small>livella</small></div></div>` },
+      <div class="a-pin a-tap" data-go="bat" style="left:2%;top:0">🔋 ${V('soc')}<small>${V('dir')}</small></div>
+      <div class="a-pin a-tap" data-go="stufa" style="left:36%;top:0">🔥 ${V('cell')}<small>${V('heat')}</small></div>
+      <div class="a-pin a-tap" data-go="bat" style="right:2%;top:0">🚐 ${V('vm')}<small>motore</small></div>
+      <div class="a-pin a-tap" data-go="lvl" style="left:30%;bottom:0">◎ ${V('lvl')}<small>livella</small></div></div>` },
     grande: { hide: true, h: `<div class="a-st a-tap" data-go="bat"><span>Batteria</span><b>${V('soc')}</b></div>
       <div class="a-st a-tap" data-go="stufa"><span>Dentro</span><b>${V('cell')}</b></div>
       <div class="a-st a-tap" data-go="stufa"><span>Stufa</span><b style="color:var(--warn)">${V('set')}</b></div>
@@ -889,7 +889,7 @@
       <div style="display:flex;gap:12px"><button class="a-bb" data-go="bat" style="flex:1;background:var(--blue)">Batteria</button><button class="a-bb" data-go="lvl" style="flex:1;background:var(--blue)">Livella</button></div>` },
     lista: { hide: true, h: `<div class="a-gt">Energia</div><div class="a-grp">
       <div class="a-r a-tap" data-go="bat"><i style="background:#34c759">🔋</i><span>Batteria servizi</span><b>${V('soc')}</b><em>›</em></div>
-      <div class="a-r a-tap" data-go="bat"><i style="background:#30b0c7">⚡</i><span>${V('dir')}</span><b>${V('a')}</b><em>›</em></div>
+      <div class="a-r a-tap" data-go="bat"><i style="background:#30b0c7">⚡</i><span>Corrente</span><b>${V('a')}</b><em>›</em></div>
       <div class="a-r a-tap" data-go="bat"><i style="background:#8e8e93">🚐</i><span>Batteria motore</span><b>${V('vm')}</b><em>›</em></div></div>
       <div class="a-gt">Clima</div><div class="a-grp">
       <div class="a-r a-tap" data-go="stufa"><i style="background:#ff9500">🔥</i><span>Cinebasto</span><b>${V('heat')}</b><em>›</em></div>
