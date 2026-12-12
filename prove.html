@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Osvaldo · prove grafica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:#ddd;max-width:480px;margin:0 auto}
+.pick{position:sticky;top:0;z-index:9;display:flex;gap:6px;padding:10px;background:#222;overflow-x:auto}
+.pick button{flex:1;min-width:64px;border:none;border-radius:10px;padding:10px 4px;font:inherit;font-size:13px;font-weight:600;background:#444;color:#ddd}
+.pick button.on{background:#fff;color:#111}
+.desc{background:#222;color:#bbb;font-size:12.5px;padding:0 12px 10px;line-height:1.35}
+.s{display:none;min-height:calc(100vh - 100px);padding:16px 14px 90px;position:relative}
+.s.on{display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;display:flex;justify-content:space-around;padding:10px 0 14px;font-size:11px}
+.nav span{text-align:center;flex:1}
+
+/* 1 cruscotto */
+#s1{background:#0d0f10;color:#e8f1ee}
+#s1 h1{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#6f8a83;margin-bottom:14px;font-weight:600}
+#s1 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#s1 .g{background:#161a1b;border:1px solid #232a2b;border-radius:18px;padding:12px;text-align:center}
+#s1 .g.big{grid-column:1/-1}
+#s1 .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6f8a83}
+#s1 .val{font-variant-numeric:tabular-nums;font-weight:700;color:#5df2c0;text-shadow:0 0 12px rgba(93,242,192,.45)}
+#s1 .amb{color:#ffb547;text-shadow:0 0 12px rgba(255,181,71,.45)}
+#s1 .nav{background:#0d0f10;border-top:1px solid #232a2b;color:#6f8a83} #s1 .nav .on{color:#5df2c0}
+
+/* 2 pulita */
+#s2{background:#F4F3EF;color:#1F1E1D}
+#s2 .hello{font-size:13px;color:#6B6A65}
+#s2 .big{background:#0F6E56;color:#fff;border-radius:22px;padding:18px;margin:8px 0 12px}
+#s2 .big b{font-size:24px;display:block;margin-bottom:4px}
+#s2 .big .row{display:flex;gap:16px;margin-top:14px}
+#s2 .big .row div{flex:1;background:rgba(255,255,255,.13);border-radius:14px;padding:10px}
+#s2 .big small{display:block;font-size:11px;opacity:.8}
+#s2 .big span{font-size:20px;font-weight:700}
+#s2 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#s2 .t{background:#fff;border:1px solid #E4E2DA;border-radius:16px;padding:13px}
+#s2 .t .i{font-size:20px}
+#s2 .t small{display:block;color:#6B6A65;font-size:12px;margin-top:6px}
+#s2 .t b{font-size:19px}
+#s2 .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#E1F5EE;color:#0F6E56;margin-top:5px}
+#s2 .chip.w{background:#FAEEDA;color:#854F0B}
+#s2 .nav{background:#fff;border-top:1px solid #E4E2DA;color:#6B6A65} #s2 .nav .on{color:#0F6E56;font-weight:600}
+
+/* 3 osvaldo al centro */
+#s3{background:linear-gradient(#cfe7f3 0,#eef6f8 55%,#e7e2d3 55%,#e2dccb 100%);color:#22312c}
+#s3 h1{font-size:22px;margin-bottom:2px}
+#s3 .sub{font-size:13px;color:#4d5f59;margin-bottom:10px}
+#s3 .van{position:relative;margin:10px -4px 0}
+#s3 .pin{position:absolute;background:#fff;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap}
+#s3 .pin small{display:block;font-size:10px;font-weight:500;color:#6b6a65}
+#s3 .pin:after{content:'';position:absolute;left:18px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+#s3 .hint{text-align:center;font-size:12px;color:#5b5a55;margin-top:14px}
+#s3 .nav{background:#fff;color:#6B6A65;border-top:1px solid #ddd} #s3 .nav .on{color:#0F6E56;font-weight:600}
+
+/* 4 tasti grandi */
+#s4{background:#fff;color:#000}
+#s4 .stat{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #000;padding:10px 0}
+#s4 .stat span{font-size:18px;font-weight:600}
+#s4 .stat b{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+#s4 .bb{display:block;width:100%;border:none;border-radius:20px;padding:26px 10px;font:inherit;font-size:24px;font-weight:800;margin-top:14px;color:#fff}
+#s4 .nav{background:#000;color:#aaa;font-size:14px;font-weight:700} #s4 .nav .on{color:#fff}
+
+/* 5 vintage */
+#s5{background:#f3e6c9;color:#3b2414;font-family:Georgia,"Times New Roman",serif}
+#s5 .stripes{height:34px;margin:-16px -14px 16px;background:linear-gradient(#f3e6c9 0 6px,#e8a33d 6px 13px,#f3e6c9 13px 16px,#d4612a 16px 23px,#f3e6c9 23px 26px,#7a3b1a 26px 33px,#f3e6c9 33px)}
+#s5 h1{font-size:30px;font-style:italic;color:#7a3b1a}
+#s5 .card{background:#fbf3df;border:2px solid #7a3b1a;border-radius:22px;padding:14px;margin-top:12px;box-shadow:4px 4px 0 #d4612a}
+#s5 .card small{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a0522d}
+#s5 .card b{display:block;font-size:34px}
+#s5 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#s5 .meter{height:14px;border:2px solid #7a3b1a;border-radius:99px;overflow:hidden;margin-top:8px;background:#f3e6c9}
+#s5 .meter i{display:block;height:100%;background:repeating-linear-gradient(90deg,#e8a33d 0 10px,#d4612a 10px 20px)}
+#s5 .nav{background:#7a3b1a;color:#f3e6c9;font-family:system-ui,sans-serif} #s5 .nav .on{color:#e8a33d;font-weight:700}
+</style>
+</head>
+<body>
+<div class="pick">
+  <button data-s="1" class="on">1 Cruscotto</button><button data-s="2">2 Pulita</button><button data-s="3">3 Osvaldo</button><button data-s="4">4 Grandi</button><button data-s="5">5 Vintage</button>
+</div>
+<div class="desc" id="desc"></div>
+
+<!-- 1 -->
+<section class="s on" id="s1">
+  <h1>Osvaldo · in sosta</h1>
+  <div class="gauges">
+    <div class="g big">
+      <svg viewBox="0 0 200 120" width="100%">
+        <path d="M20 110 A80 80 0 0 1 180 110" fill="none" stroke="#232a2b" stroke-width="16" stroke-linecap="round"/>
+        <path d="M20 110 A80 80 0 0 1 180 110" fill="none" stroke="#5df2c0" stroke-width="16" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="35" style="filter:drop-shadow(0 0 6px #5df2c0)"/>
+        <text x="100" y="95" text-anchor="middle" font-size="40" font-weight="700" fill="#5df2c0">86%</text>
+        <text x="100" y="114" text-anchor="middle" font-size="10" fill="#6f8a83" letter-spacing="2">BATTERIA SERVIZI</text>
+      </svg>
+      <div class="lbl" style="margin-top:4px">entra <span class="val" style="font-size:16px">+4,2 A</span> · 56 W · 13,3 V</div>
+    </div>
+    <div class="g"><div class="lbl">Cellula</div><div class="val amb" style="font-size:38px">19,5°</div><div class="lbl">stufa → 21°</div></div>
+    <div class="g"><div class="lbl">Motore</div><div class="val" style="font-size:38px">12,6</div><div class="lbl">volt · ok</div></div>
+    <div class="g big" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
+      <div style="text-align:left"><div class="lbl">Livella</div><div class="val" style="font-size:24px">1,1°</div></div>
+      <svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="none" stroke="#2f3a3b" stroke-width="2"/><circle cx="35" cy="35" r="6" fill="none" stroke="#2f3a3b"/><circle cx="41" cy="31" r="7" fill="#5df2c0" style="filter:drop-shadow(0 0 5px #5df2c0)"/></svg>
+    </div>
+  </div>
+  <div class="nav"><span class="on">● Home</span><span>Batteria</span><span>Stufa</span><span>Livella</span><span>Info</span></div>
+</section>
+
+<!-- 2 -->
+<section class="s" id="s2">
+  <div class="hello">Buongiorno</div>
+  <div class="big">
+    <b>Osvaldo sta bene 👍</b>
+    <div style="font-size:14px;opacity:.9">Batteria in carica, stufa accesa, quasi in piano.</div>
+    <div class="row"><div><small>Batteria</small><span>86%</span></div><div><small>Dentro</small><span>19,5°</span></div><div><small>Livella</small><span>1,1°</span></div></div>
+  </div>
+  <div class="tiles">
+    <div class="t"><div class="i">🔋</div><small>Batteria servizi</small><b>+4,2 A</b><br><span class="chip">in carica</span></div>
+    <div class="t"><div class="i">🔥</div><small>Cinebasto</small><b>→ 21°</b><br><span class="chip w">accesa</span></div>
+    <div class="t"><div class="i">🚐</div><small>Batteria motore</small><b>12,6 V</b><br><span class="chip">ok</span></div>
+    <div class="t"><div class="i">◎</div><small>Livella</small><b>1,1°</b><br><span class="chip">va bene così</span></div>
+  </div>
+  <div class="nav"><span class="on">Home</span><span>Batteria</span><span>Stufa</span><span>Livella</span><span>Info</span></div>
+</section>
+
+<!-- 3 -->
+<section class="s" id="s3">
+  <h1>Osvaldo</h1>
+  <div class="sub">Tocca una parte del camper</div>
+  <div class="van">
+    <svg viewBox="0 0 360 220" width="100%">
+      <path d="M20 170 L20 70 Q20 50 40 50 L250 50 Q262 50 270 60 L300 105 L338 118 Q348 122 348 134 L348 170 Z" fill="#fff" stroke="#0F6E56" stroke-width="4"/>
+      <path d="M20 60 L250 60" stroke="#d65a4a" stroke-width="4"/>
+      <path d="M262 70 L290 110 L262 110 Z" fill="#cfe2ea" stroke="#9aa" />
+      <rect x="45" y="80" width="46" height="30" rx="6" fill="#cfe2ea"/><rect x="105" y="80" width="40" height="30" rx="6" fill="#cfe2ea"/>
+      <rect x="170" y="78" width="34" height="80" rx="4" fill="#f4f3ef" stroke="#bbb"/>
+      <path d="M20 140 L348 140" stroke="#ddd" stroke-width="10"/>
+      <circle cx="90" cy="172" r="24" fill="#222"/><circle cx="90" cy="172" r="9" fill="#ddd"/>
+      <circle cx="285" cy="172" r="24" fill="#222"/><circle cx="285" cy="172" r="9" fill="#ddd"/>
+      <path d="M0 196 L360 196" stroke="#bdb39c" stroke-width="3"/>
+    </svg>
+    <div class="pin" style="left:6%;top:10%">🔋 86%<small>batteria servizi</small></div>
+    <div class="pin" style="left:36%;top:2%">🔥 19,5° → 21°<small>stufa accesa</small></div>
+    <div class="pin" style="left:63%;top:22%">🚐 12,6 V<small>motore</small></div>
+    <div class="pin" style="left:30%;top:63%">◎ 1,1°<small>quasi in piano</small></div>
+  </div>
+  <div class="hint">Le etichette stanno dove si trovano le cose sul camper vero</div>
+  <div class="nav"><span class="on">Home</span><span>Batteria</span><span>Stufa</span><span>Livella</span><span>Info</span></div>
+</section>
+
+<!-- 4 -->
+<section class="s" id="s4">
+  <div class="stat"><span>Batteria</span><b>86%</b></div>
+  <div class="stat"><span>Dentro</span><b>19,5°</b></div>
+  <div class="stat"><span>Stufa</span><b style="color:#c2410c">21°</b></div>
+  <button class="bb" style="background:#c2410c">🔥 ACCENDI STUFA</button>
+  <button class="bb" style="background:#1f2937">SPEGNI STUFA</button>
+  <div style="display:flex;gap:12px">
+    <button class="bb" style="background:#0F6E56;flex:1">− 1°</button>
+    <button class="bb" style="background:#0F6E56;flex:1">+ 1°</button>
+  </div>
+  <div class="nav"><span class="on">HOME</span><span>STUFA</span><span>ALTRO</span></div>
+</section>
+
+<!-- 5 -->
+<section class="s" id="s5">
+  <div class="stripes"></div>
+  <h1>Osvaldo</h1>
+  <div style="font-size:14px;color:#7a3b1a">sempre in gran forma</div>
+  <div class="card"><small>Batteria servizi</small><b>86%</b><div class="meter"><i style="width:86%"></i></div>
+    <div style="font-size:14px;margin-top:6px">in carica · +4,2 A · 13,3 V</div></div>
+  <div class="two">
+    <div class="card"><small>Cinebasto</small><b>19,5°</b><div style="font-size:13px">accesa → 21°</div></div>
+    <div class="card"><small>Motore</small><b>12,6</b><div style="font-size:13px">volt, tutto ok</div></div>
+  </div>
+  <div class="card"><small>Livella</small><b>1,1°</b><div style="font-size:13px">va bene così</div></div>
+  <div class="nav"><span class="on">Home</span><span>Batteria</span><span>Stufa</span><span>Livella</span><span>Info</span></div>
+</section>
+
+<script>
+const D={1:'Cruscotto: scuro, numeri luminosi come un quadro strumenti. Comodo di notte.',
+2:'Pulita: come adesso ma con un riassunto in alto ("Osvaldo sta bene") e tessere semplici.',
+3:'Osvaldo al centro: il disegno del camper con le cose dove stanno davvero. Tocchi e apri.',
+4:'Tasti grandi: tre numeri e i comandi della stufa enormi, da usare anche con i guanti.',
+5:'Vintage: colori e strisce da camper anni \'90, caratteri retrò.'};
+const show=n=>{document.querySelectorAll('.s').forEach(s=>s.classList.toggle('on',s.id=='s'+n));
+document.querySelectorAll('.pick button').forEach(b=>b.classList.toggle('on',b.dataset.s==n));document.getElementById('desc').textContent=D[n];scrollTo(0,0)};
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>show(b.dataset.s));show(1);
+</script>
+</body>
+</html>
