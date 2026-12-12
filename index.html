@@ -257,17 +257,6 @@
       </div>
     </div>
     <div class="alert" id="lmsg" style="display:flex;justify-content:center;background:var(--mute);color:var(--tx2)">In attesa del sensore…</div>
-    <div class="c">
-      <div class="l" style="font-weight:600;color:var(--tx)">Taratura</div>
-      <div class="sub" style="margin:6px 0 10px">1) Metti Osvaldo in piano con una livella vera sul pavimento e premi <b>Imposta zero</b>.<br>2) Abbassa un lato (o sali sul gradino): la pagina deve dire "pende a destra/sinistra" dal lato giusto. Se sbaglia, cambia <b>freccia del sensore</b> e riprova.</div>
-      <button class="btn" id="lzero">Imposta zero</button>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
-        <span class="l" style="flex:1">Freccia del sensore</span>
-        <select id="lor" style="font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)">
-          <option>X avanti</option><option>X indietro</option><option>Y avanti</option><option>Y indietro</option><option>Z avanti</option><option>Z indietro</option>
-        </select>
-      </div>
-    </div>
   </section>
 
   <section class="page" id="pg-info">
@@ -279,6 +268,17 @@
       <div class="row"><span class="l">Ora dell'ESP32</span><span id="i_clk">--</span></div>
     </div>
     <button class="btn sec" id="i_scol" style="margin-bottom:10px">Scollega</button>
+    <div class="c">
+      <div class="l" style="font-weight:600;color:var(--tx)">Taratura</div>
+      <div class="sub" style="margin:6px 0 10px">1) Metti Osvaldo in piano con una livella vera sul pavimento e premi <b>Imposta zero</b>.<br>2) Abbassa un lato (o sali sul gradino): la pagina <b>Livella</b> deve dire "pende a destra/sinistra" dal lato giusto. Se sbaglia, cambia <b>freccia del sensore</b> e riprova.</div>
+      <button class="btn" id="lzero">Imposta zero</button>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+        <span class="l" style="flex:1">Freccia del sensore</span>
+        <select id="lor" style="font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)">
+          <option>X avanti</option><option>X indietro</option><option>Y avanti</option><option>Y indietro</option><option>Z avanti</option><option>Z indietro</option>
+        </select>
+      </div>
+    </div>
     <div class="c">
       <div class="l" style="font-weight:600;color:var(--tx)">Aggiorna firmware</div>
       <div class="sub" style="margin:6px 0 10px">1) In ESPHome: <b>esp-bolla</b> → Download → <b>OTA format</b>.<br>
