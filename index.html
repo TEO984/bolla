@@ -237,6 +237,12 @@
       <div class="ia-et"><span>-30 min</span><span style="color:var(--ok)">sopra = entra</span><span style="color:var(--blue)">sotto = esce</span><span>adesso</span></div>
     </div>
     <div class="c">
+      <div class="top" style="margin-bottom:4px"><div class="l">Ultime 48 ore</div><span class="sub" id="g48_mm">--</span></div>
+      <svg id="graf48" viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="none"></svg>
+      <div class="ia-et"><span>-48 h</span><span>-24 h</span><span>adesso</span></div>
+      <div class="sub" id="g48_info" style="margin-top:6px">--</div>
+    </div>
+    <div class="c">
       <div class="top" style="margin-bottom:6px"><div class="l">Energia nella batteria</div><span class="sub" id="ahrem">--</span></div>
       <div class="bt-bar"><i id="ahbar"></i></div>
       <div class="sub" style="margin-top:7px" id="ah">--</div>
@@ -385,6 +391,7 @@
     window.scrollTo(0, 0);
     try { history.replaceState(null, '', '#' + p); } catch (_) {}
     curPage = p; render();
+    if (p === 'bat') disegna48();
   }
   document.querySelectorAll('nav div').forEach((n) => (n.onclick = () => go(n.dataset.p)));
   document.querySelectorAll('[data-go]').forEach((c) => (c.onclick = () => go(c.dataset.go)));
@@ -398,6 +405,7 @@
   const CH_DATI = 'b011a001-0e5a-4d1d-9a6e-0a5a1d0b011a';
   const CH_CMD = 'b011a002-0e5a-4d1d-9a6e-0a5a1d0b011a';
   const CH_TIMER = 'b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a';
+  const CH_STORIA = 'b011a004-0e5a-4d1d-9a6e-0a5a1d0b011a';
   let device = null, chCmd = null, sessTimer = null, connesso = false, lastData = 0;
   let u = null, timer = null, notte = null, ntdirty = false, meteo = null, voglio = true;
   let lisR = NaN, lisP = NaN, vedR = NaN, vedP = NaN;
@@ -427,6 +435,7 @@
       await chT.startNotifications();
       leggiTimer(await chT.readValue());
     } catch (e) { console.warn('timer', e); }
+    try { chSto = await svc.getCharacteristic(CH_STORIA); } catch (e) { chSto = null; }
     connesso = true; statoConn('Online', 'ok'); $('bleBtn').style.display = 'none';
     // ora del telefono (serve al timer) e orientamento della livella
     const ora = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
@@ -435,6 +444,8 @@
     sessione();
     render();
     eseguiAzione();
+    setTimeout(scaricaStoria, 3000);
+    clearInterval(stoTimer); stoTimer = setInterval(scaricaStoria, 300000);
   }
   // ---- scorciatoie dell'icona: ?azione=accendi / spegni ----
   let azione = null;
@@ -454,6 +465,7 @@
   // collega la stufa all'ESP32 finche' l'app e' aperta (rinnovo ogni 2 minuti)
   function sessione() { invia([100]); clearInterval(sessTimer); sessTimer = setInterval(() => invia([100]), 120000); }
   function persa() {
+    clearInterval(stoTimer); chSto = null;
     chCmd = null; connesso = false; clearInterval(sessTimer);
     statoConn('Offline', 'bad'); render();
     if (voglio && device && !document.hidden) setTimeout(() => riprova(), 1500);
@@ -671,6 +683,68 @@
   function alertMsg(t) { const b = $('alert'); b.style.display = 'flex'; b.className = 'alert bad'; b.innerHTML = I(P.warn, 18) + '<span>' + t + '</span>'; }
   const isOn = (k) => (k === 'livellainmovimento' ? !!(u && u.moving) : false);
   const num = (k) => (!u ? NaN : k === 'livellalaterale' ? u.r : k === 'livellalongitudinale' ? u.p : NaN);
+
+  // ---------- storia 48 ore: la tiene l'ESP32 (un punto ogni 5 minuti), il telefono la scarica e la salva ----------
+  var chSto = null, stoTimer = null, stoBusy = false, sto48 = null;
+  try { sto48 = JSON.parse(localStorage.getItem('osv_48') || 'null'); } catch (_) {}
+  const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function scaricaStoria() {
+    if (stoBusy || !connesso || !chCmd) return;
+    if (!chSto) { disegna48(); return; }
+    stoBusy = true;
+    try {
+      const punti = []; let off = 0, n = 1, age = 0, iv = 300, giri = 0;
+      while (off < n && giri++ < 20) {
+        let dv = null;
+        for (let t = 0; t < 4 && !dv; t++) {
+          await invia([108, off & 255, (off >> 8) & 255]);
+          await pausa(250 + t * 250);
+          let r = null;
+          try { r = await chSto.readValue(); } catch (e) { console.warn('lettura storia', e); }
+          if (r && r.byteLength >= 8 && r.getUint16(2, true) === off) dv = r;
+        }
+        if (!dv) throw new Error('risposta non valida');
+        n = dv.getUint16(0, true); age = dv.getUint16(4, true); iv = dv.getUint16(6, true) || 300;
+        const cnt = Math.floor((dv.byteLength - 8) / 4);
+        if (!cnt && off < n) throw new Error('pezzo vuoto');
+        for (let i = 0; i < cnt; i++) {
+          const o = 8 + i * 4, soc = dv.getUint8(o), a = dv.getInt16(o + 1, true), vm = dv.getUint8(o + 3);
+          punti.push([soc === 255 ? null : soc, a === 0x7FFF ? null : a / 10, vm === 255 ? null : Math.round((10 + vm / 20) * 100) / 100]);
+        }
+        off += cnt;
+      }
+      sto48 = { fine: Date.now() - age * 1000, iv, punti };
+      try { localStorage.setItem('osv_48', JSON.stringify(sto48)); } catch (_) {}
+    } catch (e) { console.warn('storia', e); }
+    stoBusy = false;
+    disegna48();
+  }
+  function disegna48() {
+    const g = $('graf48'); if (!g) return;
+    const nota = (t) => { g.innerHTML = '<text x="150" y="60" text-anchor="middle" font-size="11" fill="var(--tx2)">' + t + '</text>'; };
+    if (connesso && !chSto) { nota('Serve aggiornare l\'ESP32 (Info → Aggiorna firmware)'); $('g48_mm').textContent = ''; $('g48_info').textContent = 'Con il firmware nuovo l\'ESP32 si segna la batteria anche quando il telefono non c\'è.'; return; }
+    if (!sto48 || !sto48.punti || sto48.punti.length < 2) { nota(connesso ? 'Ancora pochi dati: l\'ESP32 salva un punto ogni 5 minuti' : 'Collegati per scaricare le ultime 48 ore'); $('g48_mm').textContent = ''; $('g48_info').textContent = ''; return; }
+    const P = sto48.punti, iv = sto48.iv * 1000, fine = sto48.fine, now = Date.now(), SPAN = 48 * 3600000;
+    const X = (i) => (300 * (1 - (now - (fine - (P.length - 1 - i) * iv)) / SPAN)).toFixed(1);
+    const soc = [], cur = [];
+    P.forEach((x, i) => { if (x[0] !== null) soc.push([X(i), (78 - x[0] * 0.74).toFixed(1)]); if (x[1] !== null) cur.push([X(i), x[1]]); });
+    const mx = Math.max(2, ...cur.map((c) => Math.abs(c[1])));
+    const Yc = (v) => (102 - v / mx * 16).toFixed(1);
+    let h = '<line x1="0" y1="4" x2="300" y2="4" stroke="var(--line)" vector-effect="non-scaling-stroke"/><line x1="0" y1="41" x2="300" y2="41" stroke="var(--line)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><line x1="0" y1="78" x2="300" y2="78" stroke="var(--line)" vector-effect="non-scaling-stroke"/><line x1="150" y1="0" x2="150" y2="120" stroke="var(--line)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>';
+    h += '<text x="2" y="13" font-size="8" fill="var(--tx2)">100%</text><text x="2" y="50" font-size="8" fill="var(--tx2)">50%</text>';
+    if (soc.length > 1) {
+      const pts = soc.map((q) => q.join(',')).join(' ');
+      h += `<polygon points="${soc[0][0]},78 ${pts} ${soc[soc.length - 1][0]},78" fill="var(--ring)" opacity=".18"/><polyline points="${pts}" fill="none" stroke="var(--ring)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    }
+    h += '<line x1="0" y1="102" x2="300" y2="102" stroke="var(--tx2)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>';
+    cur.forEach((c) => { const y = Yc(c[1]); h += `<line x1="${c[0]}" y1="102" x2="${c[0]}" y2="${y}" stroke="${c[1] >= 0 ? 'var(--ok)' : 'var(--blue)'}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`; });
+    g.innerHTML = h;
+    const sv = P.map((x) => x[0]).filter((v) => v !== null);
+    $('g48_mm').textContent = sv.length ? 'min ' + Math.min(...sv) + '% · max ' + Math.max(...sv) + '%' : '';
+    const ore = Math.round(P.length * iv / 3600000);
+    const vm = P.map((x) => x[2]).filter((v) => v !== null);
+    $('g48_info').textContent = 'Linea = carica %, barre = corrente (sopra entra, sotto esce). ' + (ore < 48 ? 'Dati delle ultime ' + ore + ' ore. ' : '') + (vm.length ? 'Motore min ' + f(Math.min(...vm), 1, ' V') + '. ' : '') + (connesso ? '' : 'Scaricati ' + new Date(fine).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.');
+  }
 
   // ---------- grafico corrente: punti salvati nel telefono (nessun carico per l'ESP32) ----------
   let storia = [];

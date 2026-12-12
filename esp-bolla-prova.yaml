@@ -1,0 +1,614 @@
+# ESPHome - Osvaldo "esp-bolla": livella + batteria (SmartShunt) + stufa, SOLO Bluetooth.
+# Niente Home Assistant, niente Telegram; Wi-Fi spento (solo per gli aggiornamenti): consumi e memoria al minimo.
+# Il telefono si collega con la pagina "Bolla" (Chrome, Web Bluetooth).
+# Aggiornamenti: pulsante "Modo aggiornamento" nell'app (file .bin "OTA"), oppure cavo USB con https://web.esphome.io ("factory").
+#
+# Protocollo verso il telefono (servizio b011a000-...):
+#  - "dati"     (b011a001): notifica ogni secondo, 20 byte little-endian
+#      0-1 laterale  int16 x10 gradi (>0 pende a destra), 0x7FFF = n.d.
+#      2-3 longitud. int16 x10 gradi (>0 muso in basso),  0x7FFF = n.d.
+#      4-5 V servizi uint16 x100      6-7 A servizi int16 x100
+#      8-9 SoC       uint16 x10       10-11 V motore uint16 x100   (0xFFFF = n.d.)
+#      12 stato stufa (0 Avvio,1 Autotest,2 Accensione,3 In funzione,4 Spegnimento,5 Spenta,255 n.d.)
+#      13 errore stufa   14-15 temperatura cellula int16 x10
+#      16 temperatura impostata   17 livello   18 modo (1 livello, 2 termostato)
+#      19 bit: 0 stufa collegata, 1 auto, 2 in movimento, 3 dati stufa freschi
+#  - "comando"  (b011a002): scrittura [cmd, b1, b2, b3, b4]
+#      2/3/4/18 = comando alla stufa con valore b1+b2*256 (modo / accendi-spegni / temperatura-livello / auto)
+#      100 collega stufa (5 min), 101 scollega stufa, 102 imposta zero livella,
+#      103 ora dal telefono (b1..b4 = secondi locali, int32), 104 orientamento livella (b1 = 0..5)
+#      105 timer stufa [105, attivo, ora, minuti, temperatura, durata_lo, durata_hi] (durata in minuti, 0 = non spegnere)
+#      106 modo aggiornamento: Wi-Fi "esp-bolla-update" acceso per 10 minuti, pagina http://192.168.4.1
+#      107 modalita' notte [107, attiva, ora inizio, min inizio, gradi notte, ora fine, min fine, gradi giorno]
+#  - "timer"    (b011a003): lettura/notifica 13 byte [attivo, ora, minuti, temperatura, durata_lo, durata_hi,
+#                notte attiva, ora inizio, min inizio, gradi notte, ora fine, min fine, gradi giorno]
+#  byte 19 bit 4 = ora ricevuta dal telefono (serve al timer), bit 5 = modo aggiornamento acceso
+#  - "storia"   (b011a004): ultime 48 ore della batteria, un punto ogni 5 minuti (in RAM: si perde se manca corrente)
+#      il telefono scrive [108, offset_lo, offset_hi] su "comando" e poi legge questa caratteristica:
+#      8 byte di intestazione [n punti (u16), offset (u16), secondi dall'ultimo punto (u16), intervallo s (u16)]
+#      + fino a 60 punti da 4 byte, dal piu' vecchio: SoC % (u8, 255 n.d.), A media x10 (i16, 0x7FFF n.d.),
+#      V motore (u8 = (V-10)*20, 255 n.d.)
+
+esphome:
+  name: esp-bolla
+  friendly_name: Bolla Osvaldo
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: pubblica_timer
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+    advanced:
+      sram1_as_iram: true
+
+# Solo messaggi importanti sul cavo USB (meno lavoro per il processore)
+logger:
+  level: WARN
+
+# ---------------- Modo aggiornamento ----------------
+# Wi-Fi SPENTO all'avvio: si accende solo dal pulsante dell'app (comando 106) per 10 minuti.
+# Col telefono ti colleghi a "esp-bolla-update" e apri http://192.168.4.1 per caricare il file .bin
+wifi:
+  enable_on_boot: false
+  ap:
+    ssid: "esp-bolla-update"
+    password: "osvaldo1996"
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+
+ota:
+  - platform: web_server
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  scan: false
+
+external_components:
+  - source: github://TEO984/esphome-victron_ble
+    components: [victron_ble]
+    refresh: 0s
+
+# Bluetooth: 2 connessioni (telefono + stufa); lo SmartShunt si legge solo "ascoltando"
+esp32_ble:
+  max_connections: 2
+
+# Ascolto ridotto al 10% del tempo: lo SmartShunt trasmette spesso, basta e avanza
+esp32_ble_tracker:
+  scan_parameters:
+    active: false
+    interval: 1000ms
+    window: 100ms
+
+victron_ble:
+  - id: shunt
+    mac_address: !secret shunt_mac
+    bindkey: !secret shunt_key
+
+esp32_ble_server:
+  max_clients: 1
+  services:
+    - uuid: "b011a000-0e5a-4d1d-9a6e-0a5a1d0b011a"
+      advertise: true
+      characteristics:
+        - id: ch_dati
+          uuid: "b011a001-0e5a-4d1d-9a6e-0a5a1d0b011a"
+          read: true
+          notify: true
+          value:
+            data: 0
+            type: uint8_t
+        - id: ch_cmd
+          uuid: "b011a002-0e5a-4d1d-9a6e-0a5a1d0b011a"
+          write: true
+          value:
+            data: 0
+            type: uint8_t
+          on_write:
+            then:
+              - lambda: |-
+                  if (x.empty()) return;
+                  uint8_t c = x[0];
+                  int v = (x.size() > 1 ? x[1] : 0) | ((x.size() > 2 ? x[2] : 0) << 8);
+                  if (c == 2 || c == 3 || c == 4 || c == 18) {
+                    id(stufa_cmd).execute((int) c, v);
+                  } else if (c == 100) {
+                    id(sessione).execute();
+                  } else if (c == 101) {
+                    id(sessione).stop();
+                    id(stufa).disconnect();
+                  } else if (c == 102) {
+                    float ax = id(lv_ax).state, ay = id(lv_ay).state, az = id(lv_az).state;
+                    float n = sqrtf(ax * ax + ay * ay + az * az);
+                    if (n > 5.0f) { id(lv_g0x) = ax / n; id(lv_g0y) = ay / n; id(lv_g0z) = az / n; }
+                  } else if (c == 103 && x.size() >= 5) {
+                    int32_t e = (int32_t) (x[1] | (x[2] << 8) | (x[3] << 16) | ((uint32_t) x[4] << 24));
+                    if (e > 1600000000) { id(clk_epoch) = e; id(clk_ms) = millis(); }
+                  } else if (c == 104 && v <= 5) {
+                    id(lv_or) = v;
+                  } else if (c == 105 && x.size() >= 7) {
+                    id(tm_on) = x[1] == 1;
+                    if (x[2] < 24) id(tm_h) = x[2];
+                    if (x[3] < 60) id(tm_m) = x[3];
+                    if (x[4] >= 8 && x[4] <= 36) id(tm_temp) = x[4];
+                    int d = x[5] | (x[6] << 8);
+                    if (d <= 720) id(tm_dur) = d;
+                    id(pubblica_timer).execute();
+                  } else if (c == 106) {
+                    id(modo_update).execute();
+                  } else if (c == 107 && x.size() >= 8) {
+                    id(nt_on) = x[1] == 1;
+                    if (x[2] < 24 && x[3] < 60) { id(nt_ih) = x[2]; id(nt_im) = x[3]; }
+                    if (x[4] >= 8 && x[4] <= 36) id(nt_tn) = x[4];
+                    if (x[5] < 24 && x[6] < 60) { id(nt_fh) = x[5]; id(nt_fm) = x[6]; }
+                    if (x[7] >= 8 && x[7] <= 36) id(nt_tg) = x[7];
+                    id(pubblica_timer).execute();
+                  } else if (c == 108) {
+                    id(sto_req) = v;
+                    id(pubblica_storia).execute();
+                  }
+        - id: ch_timer
+          uuid: "b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a"
+          read: true
+          notify: true
+          value:
+            data: 0
+            type: uint8_t
+        - id: ch_storia
+          uuid: "b011a004-0e5a-4d1d-9a6e-0a5a1d0b011a"
+          read: true
+          value:
+            data: 0
+            type: uint8_t
+
+globals:
+  # --- stufa: ultimi dati ricevuti ---
+  - id: st_rx_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: st_stato
+    type: uint8_t
+    initial_value: '255'
+  - id: st_err
+    type: uint8_t
+    initial_value: '0'
+  - id: st_cella
+    type: int16_t
+    initial_value: '0'
+  - id: st_target
+    type: uint8_t
+    initial_value: '0'
+  - id: st_liv
+    type: uint8_t
+    initial_value: '0'
+  - id: st_modo
+    type: uint8_t
+    initial_value: '0'
+  - id: st_auto
+    type: bool
+    initial_value: 'false'
+  # --- ora ricevuta dal telefono ---
+  - id: clk_epoch
+    type: int32_t
+    initial_value: '0'
+  - id: clk_ms
+    type: uint32_t
+    initial_value: '0'
+  # --- livella ---
+  - id: lv_g0x
+    type: float
+    restore_value: true
+    initial_value: '0'
+  - id: lv_g0y
+    type: float
+    restore_value: true
+    initial_value: '0'
+  - id: lv_g0z
+    type: float
+    restore_value: true
+    initial_value: '0'
+  - id: lv_or            # 0 X avanti, 1 X indietro, 2 Y avanti, 3 Y indietro, 4 Z avanti, 5 Z indietro
+    type: int
+    restore_value: true
+    initial_value: '0'
+  - id: lv_mov
+    type: uint32_t
+    initial_value: '0'
+  - id: lv_roll
+    type: float
+    initial_value: 'NAN'
+  - id: lv_pitch
+    type: float
+    initial_value: 'NAN'
+  # --- timer accensione stufa ---
+  - id: tm_on
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  - id: tm_h
+    type: int
+    restore_value: true
+    initial_value: '7'
+  - id: tm_m
+    type: int
+    restore_value: true
+    initial_value: '0'
+  - id: tm_temp
+    type: int
+    restore_value: true
+    initial_value: '22'
+  - id: tm_dur
+    type: int
+    restore_value: true
+    initial_value: '120'
+  # --- modalita' notte: ogni giorno temperatura notte all'inizio e temperatura giorno alla fine ---
+  - id: nt_on
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  - id: nt_ih
+    type: int
+    restore_value: true
+    initial_value: '21'
+  - id: nt_im
+    type: int
+    restore_value: true
+    initial_value: '45'
+  - id: nt_tn
+    type: int
+    restore_value: true
+    initial_value: '19'
+  - id: nt_fh
+    type: int
+    restore_value: true
+    initial_value: '7'
+  - id: nt_fm
+    type: int
+    restore_value: true
+    initial_value: '30'
+  - id: nt_tg
+    type: int
+    restore_value: true
+    initial_value: '23'
+  - id: spegni_at          # millis() a cui spegnere (0 = nessuno spegnimento programmato)
+    type: uint32_t
+    initial_value: '0'
+  # --- storia batteria 48 ore: 576 punti da 4 byte (SoC, A media x10, V motore) ---
+  - id: sto_buf
+    type: std::array<uint32_t, 576>
+  - id: sto_n               # punti salvati (max 576)
+    type: int
+    initial_value: '0'
+  - id: sto_head            # prossima posizione da scrivere
+    type: int
+    initial_value: '0'
+  - id: sto_last            # millis() dell'ultimo punto
+    type: uint32_t
+    initial_value: '0'
+  - id: sto_req             # offset chiesto dal telefono
+    type: int
+    initial_value: '0'
+
+# ---------------- Cinebasto (VEVOR / BYD) ----------------
+# Una sola connessione: quando l'ESP32 e' collegato, l'app della stufa no.
+ble_client:
+  - mac_address: !secret stufa_mac
+    id: stufa
+    auto_connect: false
+    on_connect:
+      then:
+        - delay: 3s
+        - if:
+            condition:
+              lambda: 'return id(clk_epoch) > 0;'
+            then:
+              - ble_client.ble_write:
+                  id: stufa
+                  service_uuid: "ffe0"
+                  characteristic_uuid: "ffe1"
+                  value: !lambda |-
+                    int32_t sec = id(clk_epoch) + (int32_t) ((millis() - id(clk_ms)) / 1000);
+                    int mod = (int) ((sec % 86400) / 60);
+                    uint8_t lo = mod & 0xFF, hi = (mod >> 8) & 0xFF;
+                    uint8_t c = 0x0C + 0x22 + 10 + lo + hi;
+                    return std::vector<uint8_t>{0xAA, 0x55, 0x0C, 0x22, 10, lo, hi, c};
+
+script:
+  # Manda al telefono le impostazioni del timer
+  - id: pubblica_timer
+    mode: queued
+    then:
+      - ble_server.characteristic.set_value:
+          id: ch_timer
+          value: !lambda |-
+            return std::vector<uint8_t>{(uint8_t) (id(tm_on) ? 1 : 0), (uint8_t) id(tm_h), (uint8_t) id(tm_m),
+                                        (uint8_t) id(tm_temp), (uint8_t) (id(tm_dur) & 0xFF), (uint8_t) (id(tm_dur) >> 8),
+                                        (uint8_t) (id(nt_on) ? 1 : 0), (uint8_t) id(nt_ih), (uint8_t) id(nt_im), (uint8_t) id(nt_tn),
+                                        (uint8_t) id(nt_fh), (uint8_t) id(nt_fm), (uint8_t) id(nt_tg)};
+      - ble_server.characteristic.notify:
+          id: ch_timer
+
+  # Prepara un pezzo della storia batteria (60 punti) a partire dall'offset chiesto dal telefono
+  - id: pubblica_storia
+    mode: queued
+    then:
+      - ble_server.characteristic.set_value:
+          id: ch_storia
+          value: !lambda |-
+            int n = id(sto_n), off = std::max(0, std::min(id(sto_req), n));
+            int cnt = std::min(60, n - off);
+            uint32_t age = n > 0 ? (millis() - id(sto_last)) / 1000 : 0;
+            if (age > 65535) age = 65535;
+            std::vector<uint8_t> b;
+            b.reserve(8 + cnt * 4);
+            b.push_back(n & 0xFF); b.push_back(n >> 8);
+            b.push_back(off & 0xFF); b.push_back(off >> 8);
+            b.push_back(age & 0xFF); b.push_back(age >> 8);
+            b.push_back(300 & 0xFF); b.push_back(300 >> 8);
+            for (int i = 0; i < cnt; i++) {
+              uint32_t p = id(sto_buf)[(id(sto_head) - n + off + i + 576) % 576];
+              b.push_back(p & 0xFF); b.push_back((p >> 8) & 0xFF); b.push_back((p >> 16) & 0xFF); b.push_back(p >> 24);
+            }
+            return b;
+
+  # Wi-Fi per l'aggiornamento: acceso 10 minuti, poi si spegne da solo
+  - id: modo_update
+    mode: restart
+    then:
+      - wifi.enable:
+      - delay: 10min
+      - wifi.disable:
+
+  # Collegamento alla stufa per 5 minuti (la pagina lo rinnova ogni 2 minuti)
+  - id: sessione
+    mode: restart
+    then:
+      - ble_client.connect: stufa
+      - delay: 5min
+      - ble_client.disconnect: stufa
+
+  # Comando alla stufa: 2 = modo (1 livello, 2 temperatura), 3 = accendi(1)/spegni(0),
+  # 4 = temperatura (8-36) o livello (1-10), 18 = automatico (1 si, 0 no)
+  - id: stufa_cmd
+    mode: queued
+    parameters:
+      cmd: int
+      val: int
+    then:
+      - script.execute: sessione
+      - wait_until:
+          condition:
+            lambda: 'return id(stufa).connected();'
+          timeout: 25s
+      - if:
+          condition:
+            lambda: 'return id(stufa).connected();'
+          then:
+            - ble_client.ble_write:
+                id: stufa
+                service_uuid: "ffe0"
+                characteristic_uuid: "ffe1"
+                value: !lambda |-
+                  uint8_t lo = val & 0xFF, hi = (val >> 8) & 0xFF;
+                  uint8_t c = 0x0C + 0x22 + (uint8_t) cmd + lo + hi;
+                  return std::vector<uint8_t>{0xAA, 0x55, 0x0C, 0x22, (uint8_t) cmd, lo, hi, c};
+
+sensor:
+  # ----- SmartShunt -----
+  - platform: victron_ble
+    victron_ble_id: shunt
+    id: soc_servizi
+    internal: true
+    type: STATE_OF_CHARGE
+  - platform: victron_ble
+    victron_ble_id: shunt
+    id: v_servizi
+    internal: true
+    type: BATTERY_VOLTAGE
+  - platform: victron_ble
+    victron_ble_id: shunt
+    id: a_servizi
+    internal: true
+    type: BATTERY_CURRENT
+  - platform: victron_ble
+    victron_ble_id: shunt
+    id: v_motore
+    internal: true
+    type: AUX_VOLTAGE
+
+  # ----- Risposte della stufa (protocollo AA66 cifrato, 48 byte) -----
+  - platform: ble_client
+    ble_client_id: stufa
+    type: characteristic
+    id: stufa_rx
+    internal: true
+    service_uuid: "ffe0"
+    characteristic_uuid: "ffe1"
+    notify: true
+    update_interval: never
+    lambda: |-
+      if (x.size() >= 48) {
+        static const char *key = "password";
+        uint8_t d[48];
+        for (int i = 0; i < 48; i++) d[i] = x[i] ^ (uint8_t) key[i % 8];
+        if (d[0] == 0xAA && d[1] == 0x66) {
+          id(st_rx_ms) = millis();
+          bool accesa = d[3] == 1;
+          id(st_stato) = (!accesa && d[5] == 0) ? 5 : (d[5] <= 4 ? d[5] : 254);
+          id(st_err) = d[35];
+          id(st_modo) = d[8];
+          id(st_target) = d[9];
+          id(st_liv) = d[10];
+          id(st_cella) = (int16_t) ((d[32] << 8) | d[33]);
+          if (d[31] <= 1) id(st_auto) = d[31] == 1;
+        }
+      }
+      return (float) x.size();
+
+  # ----- Livella (MPU6050) -----
+  - platform: mpu6050
+    address: 0x68
+    update_interval: 250ms
+    accel_x:
+      id: lv_ax
+      internal: true
+      filters:
+        - sliding_window_moving_average:
+            window_size: 4
+            send_every: 4
+    accel_y:
+      id: lv_ay
+      internal: true
+      filters:
+        - sliding_window_moving_average:
+            window_size: 4
+            send_every: 4
+    accel_z:
+      id: lv_az
+      internal: true
+      filters:
+        - sliding_window_moving_average:
+            window_size: 4
+            send_every: 4
+
+interval:
+  # Ogni secondo: calcola la livella e manda tutto al telefono
+  - interval: 1s
+    then:
+      - lambda: |-
+          // ---------- livella ----------
+          float x = id(lv_ax).state, y = id(lv_ay).state, z = id(lv_az).state;
+          float n = sqrtf(x * x + y * y + z * z);
+          if (isnan(n) || n < 5.0f) { id(lv_roll) = NAN; id(lv_pitch) = NAN; return; }
+          x /= n; y /= n; z /= n;
+          static float px = NAN, py = 0, pz = 0, nav = NAN;
+          nav = isnan(nav) ? n : nav * 0.9f + n * 0.1f;
+          float dch = isnan(px) ? 0 : sqrtf((x - px) * (x - px) + (y - py) * (y - py) + (z - pz) * (z - pz));
+          px = x; py = y; pz = z;
+          if (dch > 0.05f || fabsf(n - nav) > 1.2f) id(lv_mov) = millis();
+          if (id(lv_mov) != 0 && millis() - id(lv_mov) < 1500 && !isnan(id(lv_roll))) return;
+          float ux = id(lv_g0x), uy = id(lv_g0y), uz = id(lv_g0z);
+          if (isnan(ux) || isnan(uy) || isnan(uz) || fabsf(ux) + fabsf(uy) + fabsf(uz) < 0.5f) {
+            ux = uy = uz = 0;
+            if (fabsf(x) >= fabsf(y) && fabsf(x) >= fabsf(z)) ux = x > 0 ? 1 : -1;
+            else if (fabsf(y) >= fabsf(z)) uy = y > 0 ? 1 : -1;
+            else uz = z > 0 ? 1 : -1;
+          }
+          int o = id(lv_or);
+          float sgn = (o % 2 == 1) ? -1 : 1, fx = 0, fy = 0, fz = 0, fn = 0;
+          for (int k = 0; k < 3; k++) {
+            int a = (o / 2 + k) % 3;
+            fx = (a == 0) ? sgn : 0; fy = (a == 1) ? sgn : 0; fz = (a == 2) ? sgn : 0;
+            float d = fx * ux + fy * uy + fz * uz;
+            fx -= d * ux; fy -= d * uy; fz -= d * uz;
+            fn = sqrtf(fx * fx + fy * fy + fz * fz);
+            if (fn >= 0.3f) break;
+          }
+          if (fn < 0.3f) { id(lv_roll) = NAN; id(lv_pitch) = NAN; return; }
+          fx /= fn; fy /= fn; fz /= fn;
+          float rx = fy * uz - fz * uy, ry = fz * ux - fx * uz, rz = fx * uy - fy * ux;
+          float gf = x * fx + y * fy + z * fz, gr = x * rx + y * ry + z * rz;
+          gf = fmaxf(-1.0f, fminf(1.0f, gf)); gr = fmaxf(-1.0f, fminf(1.0f, gr));
+          id(lv_pitch) = -asinf(gf) * 57.2958f;
+          id(lv_roll) = -asinf(gr) * 57.2958f;
+      - ble_server.characteristic.set_value:
+          id: ch_dati
+          value: !lambda |-
+            std::vector<uint8_t> b(20, 0);
+            auto p16 = [&](int i, int v) { b[i] = v & 0xFF; b[i + 1] = (v >> 8) & 0xFF; };
+            auto f16 = [&](int i, float f, float k, bool sig) {
+              if (isnan(f)) { p16(i, sig ? 0x7FFF : 0xFFFF); return; }
+              long v = lroundf(f * k);
+              if (sig) v = std::max(-32767L, std::min(32766L, v)); else v = std::max(0L, std::min(65534L, v));
+              p16(i, (int) v);
+            };
+            f16(0, id(lv_roll), 10, true);
+            f16(2, id(lv_pitch), 10, true);
+            f16(4, id(v_servizi).state, 100, false);
+            f16(6, id(a_servizi).state, 100, true);
+            f16(8, id(soc_servizi).state, 10, false);
+            f16(10, id(v_motore).state, 100, false);
+            bool fresco = id(st_rx_ms) != 0 && millis() - id(st_rx_ms) < 15000;
+            b[12] = fresco ? id(st_stato) : 255;
+            b[13] = id(st_err);
+            p16(14, id(st_cella));
+            b[16] = id(st_target);
+            b[17] = id(st_liv);
+            b[18] = id(st_modo);
+            b[19] = (id(stufa).connected() ? 1 : 0) | (id(st_auto) ? 2 : 0)
+                  | ((id(lv_mov) != 0 && millis() - id(lv_mov) < 1500) ? 4 : 0) | (fresco ? 8 : 0)
+                  | (id(clk_epoch) > 0 ? 16 : 0) | (id(modo_update).is_running() ? 32 : 0);
+            return b;
+      - ble_server.characteristic.notify:
+          id: ch_dati
+
+  # Storia batteria: misura ogni 10 secondi, salva un punto ogni 5 minuti (corrente = media)
+  - interval: 10s
+    then:
+      - lambda: |-
+          static float somma = 0; static int conta = 0, giri = 0;
+          float a = id(a_servizi).state;
+          if (!isnan(a)) { somma += a; conta++; }
+          if (++giri < 30) return;
+          float soc = id(soc_servizi).state, vm = id(v_motore).state;
+          uint32_t s8 = isnan(soc) ? 255 : (uint32_t) std::max(0L, std::min(100L, lroundf(soc)));
+          uint32_t a16 = conta ? (uint32_t) (uint16_t) (int16_t) std::max(-32000L, std::min(32000L, lroundf(somma / conta * 10))) : 0x7FFF;
+          uint32_t v8 = isnan(vm) ? 255 : (uint32_t) std::max(0L, std::min(254L, lroundf((vm - 10.0f) * 20)));
+          id(sto_buf)[id(sto_head)] = s8 | (a16 << 8) | (v8 << 24);
+          id(sto_head) = (id(sto_head) + 1) % 576;
+          if (id(sto_n) < 576) id(sto_n)++;
+          id(sto_last) = millis();
+          somma = 0; conta = 0; giri = 0;
+
+  # Ogni 5 secondi chiede lo stato alla stufa (solo se collegata)
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            lambda: 'return id(stufa).connected();'
+          then:
+            - ble_client.ble_write:
+                id: stufa
+                service_uuid: "ffe0"
+                characteristic_uuid: "ffe1"
+                value: [0xAA, 0x55, 0x0C, 0x22, 0x01, 0x00, 0x00, 0x2F]
+
+  # Timer: controlla ogni 10 secondi (l'ora arriva dal telefono quando apri l'app)
+  - interval: 10s
+    then:
+      - lambda: |-
+          if (id(tm_on) && id(clk_epoch) > 0) {
+            int32_t sec = id(clk_epoch) + (int32_t) ((millis() - id(clk_ms)) / 1000);
+            int mod = (int) ((sec % 86400) / 60);
+            int diff = (mod - (id(tm_h) * 60 + id(tm_m)) + 1440) % 1440;
+            if (diff < 3) {
+              id(tm_on) = false;
+              id(pubblica_timer).execute();
+              id(stufa_cmd).execute(3, 1);
+              id(stufa_cmd).execute(2, 2);   // modo temperatura
+              id(stufa_cmd).execute(4, id(tm_temp));
+              if (id(tm_dur) > 0) id(spegni_at) = millis() + (uint32_t) id(tm_dur) * 60000UL;
+            }
+          }
+          // modalita' notte: cambia solo la temperatura impostata (accesa/spenta resta com'e')
+          if (id(nt_on) && id(clk_epoch) > 0) {
+            int32_t sec = id(clk_epoch) + (int32_t) ((millis() - id(clk_ms)) / 1000);
+            int mod = (int) ((sec % 86400) / 60);
+            static int fatto_inizio = -1, fatto_fine = -1;   // giorno in cui e' gia' scattato
+            int giorno = (int) (sec / 86400);
+            int di = (mod - (id(nt_ih) * 60 + id(nt_im)) + 1440) % 1440;
+            int df = (mod - (id(nt_fh) * 60 + id(nt_fm)) + 1440) % 1440;
+            // prima modo temperatura (cosi' i gradi non finiscono nel "livello"), poi i gradi
+            if (di < 3 && fatto_inizio != giorno) { fatto_inizio = giorno; id(stufa_cmd).execute(2, 2); id(stufa_cmd).execute(4, id(nt_tn)); }
+            if (df < 3 && fatto_fine != giorno) { fatto_fine = giorno; id(stufa_cmd).execute(2, 2); id(stufa_cmd).execute(4, id(nt_tg)); }
+          }
+          if (id(spegni_at) != 0 && (int32_t) (millis() - id(spegni_at)) >= 0) {
+            id(spegni_at) = 0;
+            id(stufa_cmd).execute(3, 0);
+          }
