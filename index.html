@@ -68,7 +68,79 @@
   .bt-et{position:relative;height:14px;font-size:10.5px;color:var(--tx2);margin-top:5px}
   .bt-et span{position:absolute;top:0;transform:translateX(-50%)} .bt-et span:first-child{transform:none} .bt-et span:last-child{transform:none}
   #conn{cursor:pointer}
+
+  /* ===== Temi (Info → Aspetto) ===== */
+  #alt{display:none} html[data-alt] #alt{display:block}
+  html[data-hide] #pg-home > .c.hero, html[data-hide] #pg-home > .g2{display:none}
+  html[data-tema] .btn{color:var(--btntx,#fff)} html[data-tema] .btn.sec{color:var(--tx2)}
+  .a-tap{cursor:pointer}.a-tap:active{opacity:.7}
+  /* 1 cruscotto */
+  html[data-tema=cruscotto]{color-scheme:dark;--bg:#0d0f10;--card:#161a1b;--tx:#e8f1ee;--tx2:#7f9a93;--line:#232a2b;--track:#232a2b;--ok:#5df2c0;--okbg:#0f3a2e;--warn:#ffb547;--warnbg:#3a2a0c;--bad:#ff8a8a;--badbg:#3a1515;--blue:#7cc4ff;--bluebg:#0c2a4a;--mute:#1d2324;--ring:#5df2c0;--btntx:#04201a}
+  html[data-tema=cruscotto] .n,html[data-tema=cruscotto] #h_a,html[data-tema=cruscotto] #a,html[data-tema=cruscotto] #h_soc,html[data-tema=cruscotto] #soc{text-shadow:0 0 12px rgba(93,242,192,.45)}
+  html[data-tema=cruscotto] .l{letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+  /* 2 pulita */
+  @media (prefers-color-scheme:dark){html[data-tema=pulita],html[data-tema=osvaldo]{--btntx:#04342C}}
+  .a-sum{background:var(--ok);color:var(--btntx,#fff);border-radius:22px;padding:18px;margin-bottom:10px}
+  .a-sum b{font-size:22px;display:block}.a-sum .a-row{display:flex;gap:10px;margin-top:12px}
+  .a-sum .a-row div{flex:1;background:rgba(255,255,255,.15);border-radius:14px;padding:10px;min-width:0}
+  .a-sum small{display:block;font-size:11px;opacity:.85}.a-sum span{font-size:19px;font-weight:700;white-space:nowrap}
+  /* 3 osvaldo */
+  .a-van{position:relative;margin:4px -4px 0}
+  .a-pin{position:absolute;background:var(--card);color:var(--tx);border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.18);white-space:nowrap}
+  .a-pin small{display:block;font-size:10px;font-weight:500;color:var(--tx2)}
+  /* 4 grandi */
+  html[data-tema=grande]{color-scheme:light;--bg:#fff;--card:#fff;--tx:#000;--tx2:#333;--line:#000;--track:#ccc;--ok:#0a5c47;--okbg:#d9f2ea;--warn:#b54708;--warnbg:#fde9d4;--bad:#b00020;--badbg:#fde0e0;--blue:#0b4f9c;--bluebg:#dde9f9;--mute:#eee;--ring:#0a5c47}
+  html[data-tema=grande] body{zoom:1.12} html[data-tema=grande] .c{border-width:2px}
+  .a-st{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--tx);padding:8px 0}
+  .a-st span{font-size:18px;font-weight:600}.a-st b{font-size:38px;font-weight:800}
+  .a-bb{display:block;width:100%;border:none;border-radius:18px;padding:22px 10px;font:inherit;font-size:22px;font-weight:800;margin-top:12px;color:#fff;background:var(--ok);cursor:pointer}
+  /* 5 vintage */
+  html[data-tema=vintage]{color-scheme:light;--bg:#f3e6c9;--card:#fbf3df;--tx:#3b2414;--tx2:#8a5a3a;--line:#d9c29a;--track:#e8d6b0;--ok:#7a3b1a;--okbg:#f6dcb8;--warn:#d4612a;--warnbg:#fbe0cc;--bad:#a32d2d;--badbg:#f8dcdc;--blue:#2e6b7a;--bluebg:#dcecef;--mute:#ecdcb8;--ring:#e8a33d}
+  html[data-tema=vintage] h2,html[data-tema=vintage] .hdr b,html[data-tema=vintage] .n{font-family:Georgia,"Times New Roman",serif}
+  html[data-tema=vintage] .hdr b{font-style:italic;color:#7a3b1a}
+  html[data-tema=vintage] .c{border:2px solid #7a3b1a;box-shadow:3px 3px 0 #d4612a}
+  html[data-tema=vintage] body{background-image:linear-gradient(#e8a33d,#e8a33d),linear-gradient(#d4612a,#d4612a),linear-gradient(#7a3b1a,#7a3b1a);background-size:100% 5px;background-position:0 0,0 8px,0 16px;background-repeat:no-repeat;padding-top:30px}
+  /* 6 lista */
+  html[data-tema=lista]{color-scheme:light;--bg:#f2f2f7;--card:#fff;--tx:#111;--tx2:#8a8a8e;--line:#e5e5ea;--track:#e5e5ea;--ok:#007aff;--okbg:#e5f0ff;--warn:#ff9500;--warnbg:#fff3e0;--bad:#ff3b30;--badbg:#ffe5e3;--blue:#5856d6;--bluebg:#ecebfb;--mute:#ececf1;--ring:#34c759}
+  html[data-tema=lista] .c{border:none;border-radius:14px}
+  .a-gt{font-size:12px;color:var(--tx2);text-transform:uppercase;margin:8px 0 6px 14px}
+  .a-grp{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:12px}
+  .a-r{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);font-size:16px}
+  .a-r:last-child{border-bottom:none}.a-r i{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
+  .a-r>span{flex:1}.a-r b{font-weight:600;color:var(--tx2);white-space:nowrap}.a-r em{font-style:normal;color:#c7c7cc;font-size:20px}
+  /* 7 schede */
+  html[data-tema=schede]{color-scheme:dark;--bg:#1b1b1f;--card:#26262c;--tx:#fff;--tx2:#9a9aa5;--line:#34343c;--track:#34343c;--ok:#22c59a;--okbg:#0f3a2e;--warn:#f59e0b;--warnbg:#3a2a0c;--bad:#f87171;--badbg:#3a1515;--blue:#818cf8;--bluebg:#1e1b4b;--mute:#2c2c33;--ring:#22c59a;--btntx:#04201a}
+  html[data-tema=schede] .c{border-radius:22px}
+  .a-car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:4px 14px 10px}
+  .a-k{flex:0 0 80%;scroll-snap-align:center;border-radius:26px;padding:20px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+  .a-k small{font-size:14px;opacity:.85}.a-k b{font-size:58px;font-weight:800;line-height:1;display:block}
+  .a-k .a-act{background:rgba(255,255,255,.22);border-radius:16px;padding:14px;text-align:center;font-weight:700}
+  /* 8 stufa */
+  html[data-tema=stufa]{color-scheme:light;--bg:#f6eadb;--card:#fffaf4;--tx:#3a2a1c;--tx2:#9a7656;--line:#ecd9c2;--track:#ecd9c2;--ok:#c2410c;--okbg:#fde4d4;--warn:#c2410c;--warnbg:#fde4d4;--bad:#a32d2d;--badbg:#f8dcdc;--blue:#2e6b7a;--bluebg:#dcecef;--mute:#f1e3d1;--ring:#c2410c}
+  .a-top{display:flex;justify-content:space-between;font-size:14px;color:var(--tx2);margin-bottom:6px}.a-top b{color:var(--tx)}
+  .a-dial{position:relative;margin:8px auto;width:250px;height:250px}
+  .a-dial .a-in{position:absolute;inset:32px;border-radius:50%;background:var(--card);box-shadow:0 10px 30px rgba(120,60,10,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .a-dial .a-in small{font-size:13px;color:var(--tx2)}.a-dial .a-in b{font-size:44px;font-weight:300}
+  .a-pm{display:flex;justify-content:center;gap:26px}
+  .a-pm button{width:64px;height:64px;border-radius:50%;border:none;background:var(--card);font-size:28px;color:var(--ok);box-shadow:0 4px 12px rgba(120,60,10,.15);cursor:pointer}
+  .a-pw{display:block;margin:16px auto 6px;border:none;border-radius:99px;padding:14px 34px;background:var(--ok);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+  /* 9 chat */
+  html[data-tema=chat]{color-scheme:light;--bg:#e6ddd4;--card:#fff;--tx:#111;--tx2:#667;--line:#d6cdc4;--track:#d6cdc4;--ok:#0F6E56;--okbg:#d9fdd3;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--blue:#1d4ed8;--bluebg:#dbeafe;--mute:#efe8e0;--ring:#0F6E56}
+  .a-m{max-width:85%;background:var(--card);border-radius:4px 14px 14px 14px;padding:9px 12px;margin:0 0 8px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+  .a-m b{white-space:nowrap}
+  .a-qk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .a-qk span{background:var(--card);border:1px solid var(--ok);color:var(--ok);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:600;cursor:pointer}
+  /* 10 display */
+  html[data-tema=display]{color-scheme:dark;--bg:#2a2d24;--card:#34382c;--tx:#e6ecd0;--tx2:#a3ab88;--line:#4a4f3e;--track:#4a4f3e;--ok:#a6e05a;--okbg:#2f3d1c;--warn:#f0c040;--warnbg:#3d3416;--bad:#ff7b6b;--badbg:#3d1f1a;--blue:#9fd4c8;--bluebg:#1e3a35;--mute:#3b3f33;--ring:#a6e05a;--btntx:#1d2a10}
+  html[data-tema=display] body{font-family:ui-monospace,"Courier New",monospace}
+  .a-lcd{background:#9db46b;color:#1d2a10;border:6px solid #1a1c16;border-radius:10px;padding:12px 14px;box-shadow:inset 0 0 18px rgba(0,0,0,.35);font-family:ui-monospace,"Courier New",monospace}
+  .a-lcd .a-l{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px dashed rgba(29,42,16,.35)}
+  .a-lcd .a-l:last-child{border-bottom:none}.a-lcd .a-l b{font-size:17px;text-align:right}
+  .a-lcd .a-big{font-size:52px;text-align:center;letter-spacing:4px}
+  .a-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .a-keys span{background:#3b3f33;border-bottom:4px solid #15170f;border-radius:8px;text-align:center;padding:14px 0;font-weight:700;color:#e6e6d0;cursor:pointer}
 </style>
+<script>try{const t=localStorage.getItem('osv_tema');if(t&&t!=='classico')document.documentElement.dataset.tema=t}catch(_){}</script>
 </head>
 <body>
 <script>
@@ -105,6 +177,7 @@
   <section class="page on" id="pg-home">
     <button class="btn" id="bleBtn" style="margin:0 0 10px">Collega a Osvaldo</button>
     <div class="alert" id="alert"></div>
+    <div id="alt"></div>
     <div class="c hero tap" data-go="bat">
       <svg width="124" height="124" viewBox="0 0 128 128" style="flex-shrink:0">
         <circle cx="64" cy="64" r="54" fill="none" stroke="var(--track)" stroke-width="11"/>
@@ -268,6 +341,10 @@
       <div class="row"><span class="l">Ora dell'ESP32</span><span id="i_clk">--</span></div>
     </div>
     <button class="btn sec" id="i_scol" style="margin-bottom:10px">Scollega</button>
+    <div class="c" style="display:flex;align-items:center;gap:8px">
+      <span style="flex:1;font-weight:600">Aspetto</span>
+      <select id="tema" style="font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)"><option value="classico">Classico</option><option value="cruscotto">1 · Cruscotto</option><option value="pulita">2 · Pulita</option><option value="osvaldo">3 · Osvaldo</option><option value="grande">4 · Grandi</option><option value="vintage">5 · Vintage</option><option value="lista">6 · Lista</option><option value="schede">7 · Schede</option><option value="stufa">8 · Stufa</option><option value="chat">9 · Chat</option><option value="display">10 · Display</option></select>
+    </div>
     <div class="c">
       <div class="l" style="font-weight:600;color:var(--tx)">Taratura</div>
       <div class="sub" style="margin:6px 0 10px">1) Metti Osvaldo in piano con una livella vera sul pavimento e premi <b>Imposta zero</b>.<br>2) Abbassa un lato (o sali sul gradino): la pagina <b>Livella</b> deve dire "pende a destra/sinistra" dal lato giusto. Se sbaglia, cambia <b>freccia del sensore</b> e riprova.</div>
@@ -793,6 +870,84 @@
     invia([107, attiva ? 1 : 0, ih, im, +$('nt_tn').value, fh, fm, +$('nt_tg').value]);
     ntdirty = false; fatto($('ntgo'));
   };
+  // ---------- aspetto: temi e Home alternative (leggono i valori dalla Home classica) ----------
+  const VAN = `<svg viewBox="0 0 360 220" width="100%"><path d="M20 170 L20 70 Q20 50 40 50 L250 50 Q262 50 270 60 L300 105 L338 118 Q348 122 348 134 L348 170 Z" fill="var(--card)" stroke="var(--ok)" stroke-width="4"/><path d="M20 60 L250 60" stroke="#d65a4a" stroke-width="4"/><path d="M262 70 L290 110 L262 110 Z" fill="#cfe2ea" stroke="#9aa"/><rect x="45" y="80" width="46" height="30" rx="6" fill="#cfe2ea"/><rect x="105" y="80" width="40" height="30" rx="6" fill="#cfe2ea"/><rect x="170" y="78" width="34" height="80" rx="4" fill="var(--bg)" stroke="var(--line)"/><path d="M20 140 L348 140" stroke="var(--line)" stroke-width="10"/><circle cx="90" cy="172" r="24" fill="#222"/><circle cx="90" cy="172" r="9" fill="#ddd"/><circle cx="285" cy="172" r="24" fill="#222"/><circle cx="285" cy="172" r="9" fill="#ddd"/><path d="M0 196 L360 196" stroke="var(--tx2)" stroke-width="3"/></svg>`;
+  const V = (k) => `<span data-v="${k}">--</span>`;
+  const ALT = {
+    pulita: { hide: false, h: `<div class="a-sum a-tap" data-go="bat"><b>Osvaldo</b><div style="font-size:14px;opacity:.9">${V('dir')} · ${V('heat')}</div>
+      <div class="a-row"><div><small>Batteria</small>${V('soc')}</div><div><small>Dentro</small>${V('cell')}</div><div><small>Livella</small>${V('lvl')}</div></div></div>` },
+    osvaldo: { hide: true, h: `<div style="font-size:13px;color:var(--tx2)">Tocca una parte del camper</div><div class="a-van">${VAN}
+      <div class="a-pin a-tap" data-go="bat" style="left:5%;top:8%">🔋 ${V('soc')}<small>${V('dir')}</small></div>
+      <div class="a-pin a-tap" data-go="stufa" style="left:38%;top:0">🔥 ${V('cell')}<small>${V('heat')}</small></div>
+      <div class="a-pin a-tap" data-go="bat" style="left:64%;top:24%">🚐 ${V('vm')}<small>motore</small></div>
+      <div class="a-pin a-tap" data-go="lvl" style="left:26%;top:62%">◎ ${V('lvl')}<small>livella</small></div></div>` },
+    grande: { hide: true, h: `<div class="a-st a-tap" data-go="bat"><span>Batteria</span><b>${V('soc')}</b></div>
+      <div class="a-st a-tap" data-go="stufa"><span>Dentro</span><b>${V('cell')}</b></div>
+      <div class="a-st a-tap" data-go="stufa"><span>Stufa</span><b style="color:var(--warn)">${V('set')}</b></div>
+      <button class="a-bb" data-act="pwr" style="background:var(--warn)">🔥 ${V('pwr')}</button>
+      <div style="display:flex;gap:12px"><button class="a-bb" data-act="tmin" style="flex:1">− 1°</button><button class="a-bb" data-act="tplus" style="flex:1">+ 1°</button></div>
+      <div style="display:flex;gap:12px"><button class="a-bb" data-go="bat" style="flex:1;background:var(--blue)">Batteria</button><button class="a-bb" data-go="lvl" style="flex:1;background:var(--blue)">Livella</button></div>` },
+    lista: { hide: true, h: `<div class="a-gt">Energia</div><div class="a-grp">
+      <div class="a-r a-tap" data-go="bat"><i style="background:#34c759">🔋</i><span>Batteria servizi</span><b>${V('soc')}</b><em>›</em></div>
+      <div class="a-r a-tap" data-go="bat"><i style="background:#30b0c7">⚡</i><span>${V('dir')}</span><b>${V('a')}</b><em>›</em></div>
+      <div class="a-r a-tap" data-go="bat"><i style="background:#8e8e93">🚐</i><span>Batteria motore</span><b>${V('vm')}</b><em>›</em></div></div>
+      <div class="a-gt">Clima</div><div class="a-grp">
+      <div class="a-r a-tap" data-go="stufa"><i style="background:#ff9500">🔥</i><span>Cinebasto</span><b>${V('heat')}</b><em>›</em></div>
+      <div class="a-r a-tap" data-go="stufa"><i style="background:#ff3b30">🌡️</i><span>Dentro</span><b>${V('cell')}</b><em>›</em></div></div>
+      <div class="a-gt">Camper</div><div class="a-grp">
+      <div class="a-r a-tap" data-go="lvl"><i style="background:#5856d6">◎</i><span>Livella</span><b>${V('lvl')}</b><em>›</em></div></div>` },
+    schede: { hide: true, h: `<div class="a-car">
+      <div class="a-k a-tap" data-go="bat" style="background:linear-gradient(160deg,#0F6E56,#14a37f)"><small>Batteria servizi</small><div><b>${V('soc')}</b><div style="margin-top:6px">${V('dir')} · ${V('a')}</div></div><div class="a-act">Dettagli batteria</div></div>
+      <div class="a-k" style="background:linear-gradient(160deg,#c2410c,#f59e0b)"><small>Cinebasto · ${V('heat')}</small><div><b>${V('cell')}</b><div style="margin-top:6px">impostata ${V('set')}</div></div><div class="a-act a-tap" data-act="pwr">${V('pwr')} stufa</div></div>
+      <div class="a-k a-tap" data-go="lvl" style="background:linear-gradient(160deg,#3730a3,#6366f1)"><small>Livella</small><div><b style="font-size:40px">${V('lvl')}</b><div style="margin-top:6px">${V('lr')}</div></div><div class="a-act">Apri livella</div></div>
+      <div class="a-k a-tap" data-go="bat" style="background:linear-gradient(160deg,#374151,#6b7280)"><small>Batteria motore</small><div><b style="font-size:46px">${V('vm')}</b><div style="margin-top:6px">${V('vmc')}</div></div><div class="a-act">Dettagli</div></div></div>
+      <div style="text-align:center;color:var(--tx2);font-size:12px">scorri le schede →</div>` },
+    stufa: { hide: true, h: `<div class="a-top"><span class="a-tap" data-go="bat">🔋 <b>${V('soc')}</b></span><span class="a-tap" data-go="bat">🚐 <b>${V('vm')}</b></span><span class="a-tap" data-go="lvl">◎ <b>${V('lvl')}</b></span></div>
+      <div class="a-dial"><svg viewBox="0 0 250 250" width="250" height="250"><circle cx="125" cy="125" r="112" fill="none" stroke="var(--line)" stroke-width="14" stroke-dasharray="528 704" transform="rotate(135 125 125)" stroke-linecap="round"/><circle cx="125" cy="125" r="112" fill="none" stroke="var(--ok)" stroke-width="14" stroke-dasharray="360 704" transform="rotate(135 125 125)" stroke-linecap="round"/></svg>
+      <div class="a-in a-tap" data-go="stufa"><small>dentro ${V('cell')}</small><b>${V('set')}</b><small>🔥 ${V('heat')}</small></div></div>
+      <div class="a-pm"><button data-act="tmin">−</button><button data-act="tplus">+</button></div>
+      <button class="a-pw" data-act="pwr">${V('pwr')} stufa</button>` },
+    chat: { hide: true, h: `<div class="a-m a-tap" data-go="bat">🔋 Batteria al <b>${V('soc')}</b>: ${V('dir')} (${V('a')}), autonomia ${V('ttg')}.</div>
+      <div class="a-m a-tap" data-go="stufa">🔥 Dentro ci sono <b>${V('cell')}</b>. Stufa: ${V('heat')}, impostata ${V('set')}.</div>
+      <div class="a-m a-tap" data-go="lvl">◎ Livella: <b>${V('lvl')}</b> · ${V('lr')} · ${V('lp')}</div>
+      <div class="a-m a-tap" data-go="bat">🚐 Batteria motore <b>${V('vm')}</b> (${V('vmc')}).</div>
+      <div class="a-qk"><span data-act="pwr">🔥 ${V('pwr')} stufa</span><span data-go="stufa">Stufa</span><span data-go="bat">Batteria</span><span data-go="lvl">Livella</span></div>` },
+    display: { hide: true, h: `<div class="a-lcd a-tap" data-go="bat"><div class="a-big">${V('soc')}</div>
+      <div class="a-l"><span>BATT SERV</span><b>${V('v')} ${V('a')}</b></div>
+      <div class="a-l"><span>BATT MOT</span><b>${V('vm')}</b></div>
+      <div class="a-l"><span>CELLULA</span><b>${V('cell')}</b></div>
+      <div class="a-l"><span>STUFA</span><b>${V('heat')} ${V('set')}</b></div>
+      <div class="a-l"><span>LIVELLA</span><b>${V('lvl')}</b></div></div>
+      <div class="a-keys"><span data-act="pwr">${V('pwr')}</span><span data-act="tmin">−</span><span data-act="tplus">+</span><span data-go="bat">BATT</span><span data-go="lvl">LIV</span><span data-go="stufa">STUFA</span></div>` },
+  };
+  const SRC = { soc: 'h_soc', a: 'h_a', dir: 'h_dir', v: 'h_v', ttg: 'h_ttg', heat: 'h_heat_c', cell: 's_cell', set: 'tset', pwr: 'pwr', vm: 'h_vm', vmc: 'h_vm_c', lvl: 'h_lvl_c', lr: 'lrtxt', lp: 'lptxt' };
+  function altSync() {
+    if (!document.documentElement.dataset.alt) return;
+    $('alt').querySelectorAll('[data-v]').forEach((el) => {
+      const src = $(SRC[el.dataset.v]); const t = src ? src.textContent.trim() : '--';
+      if (el.textContent !== t) el.textContent = t;
+    });
+  }
+  function applicaTema(t) {
+    const d = document.documentElement, a = ALT[t];
+    if (t === 'classico') delete d.dataset.tema; else d.dataset.tema = t;
+    if (a) { d.dataset.alt = '1'; $('alt').innerHTML = a.h; } else { delete d.dataset.alt; $('alt').innerHTML = ''; }
+    if (a && a.hide) d.dataset.hide = '1'; else delete d.dataset.hide;
+    altSync();
+  }
+  $('alt').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]'), k = e.target.closest('[data-act]');
+    if (k && $(k.dataset.act)) { $(k.dataset.act).click(); setTimeout(altSync, 50); return; }
+    if (g) go(g.dataset.go);
+  });
+  setInterval(altSync, 700);
+  $('tema').value = document.documentElement.dataset.tema || 'classico';
+  if (!$('tema').value) $('tema').value = 'classico';
+  applicaTema($('tema').value);
+  $('tema').addEventListener('change', () => {
+    const t = $('tema').value; applicaTema(t);
+    try { localStorage.setItem('osv_tema', t); } catch (_) {}
+  });
   // livella
   try { const o = localStorage.getItem('osv_or'); if (o !== null) $('lor').selectedIndex = +o; } catch (_) {}
   $('lzero').onclick = () => { if (confirm('Osvaldo è in piano? Imposto lo zero della livella.')) { invia([102]); fatto($('lzero')); } };
