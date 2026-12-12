@@ -68,24 +68,7 @@
   .bt-et{position:relative;height:14px;font-size:10.5px;color:var(--tx2);margin-top:5px}
   .bt-et span{position:absolute;top:0;transform:translateX(-50%)} .bt-et span:first-child{transform:none} .bt-et span:last-child{transform:none}
   #conn{cursor:pointer}
-  /* Temi (scelti in Info → Aspetto) */
-  html[data-tema=cruscotto]{color-scheme:dark;--bg:#0d0f10;--card:#161a1b;--tx:#e8f1ee;--tx2:#7f9a93;--line:#232a2b;--track:#232a2b;
-    --ok:#5df2c0;--okbg:#0f3a2e;--warn:#ffb547;--warnbg:#3a2a0c;--bad:#ff8a8a;--badbg:#3a1515;--blue:#7cc4ff;--bluebg:#0c2a4a;--mute:#1d2324;--ring:#5df2c0}
-  html[data-tema=cruscotto] .n,html[data-tema=cruscotto] #h_a,html[data-tema=cruscotto] #a{color:var(--ok);text-shadow:0 0 12px rgba(93,242,192,.4)}
-  html[data-tema=cruscotto] .btn:not(.sec){color:#04201a}
-  html[data-tema=vintage]{color-scheme:light;--bg:#f3e6c9;--card:#fbf3df;--tx:#3b2414;--tx2:#8a5a3a;--line:#d9c29a;--track:#e8d6b0;
-    --ok:#7a3b1a;--okbg:#f6dcb8;--warn:#d4612a;--warnbg:#fbe0cc;--bad:#a32d2d;--badbg:#f8dcdc;--blue:#2e6b7a;--bluebg:#dcecef;--mute:#ecdcb8;--ring:#e8a33d}
-  html[data-tema=vintage] h2,html[data-tema=vintage] .hdr b,html[data-tema=vintage] .n{font-family:Georgia,"Times New Roman",serif}
-  html[data-tema=vintage] .hdr b{font-style:italic;color:#7a3b1a}
-  html[data-tema=vintage] .c{border:2px solid #7a3b1a;box-shadow:3px 3px 0 #d4612a}
-  html[data-tema=vintage] .btn:not(.sec){color:#fff}
-  html[data-tema=grande]{color-scheme:light;--bg:#fff;--card:#fff;--tx:#000;--tx2:#333;--line:#000;--track:#ccc;
-    --ok:#0a5c47;--okbg:#d9f2ea;--warn:#b54708;--warnbg:#fde9d4;--bad:#b00020;--badbg:#fde0e0;--blue:#0b4f9c;--bluebg:#dde9f9;--mute:#eee;--ring:#0a5c47}
-  html[data-tema=grande] body{zoom:1.15}
-  html[data-tema=grande] .c{border-width:2px}
-  html[data-tema=grande] .btn{padding:18px} html[data-tema=grande] .btn:not(.sec){color:#fff}
 </style>
-<script>try{const t=localStorage.getItem('osv_tema');if(t&&t!=='classico')document.documentElement.dataset.tema=t}catch(_){}</script>
 </head>
 <body>
 <script>
@@ -285,12 +268,6 @@
       <div class="row"><span class="l">Ora dell'ESP32</span><span id="i_clk">--</span></div>
     </div>
     <button class="btn sec" id="i_scol" style="margin-bottom:10px">Scollega</button>
-    <div class="c" style="display:flex;align-items:center;gap:8px">
-      <span style="flex:1;font-weight:600">Aspetto</span>
-      <select id="tema" style="font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)">
-        <option value="classico">Classico</option><option value="cruscotto">Cruscotto</option><option value="vintage">Vintage</option><option value="grande">Grande</option>
-      </select>
-    </div>
     <div class="c">
       <div class="l" style="font-weight:600;color:var(--tx)">Taratura</div>
       <div class="sub" style="margin:6px 0 10px">1) Metti Osvaldo in piano con una livella vera sul pavimento e premi <b>Imposta zero</b>.<br>2) Abbassa un lato (o sali sul gradino): la pagina <b>Livella</b> deve dire "pende a destra/sinistra" dal lato giusto. Se sbaglia, cambia <b>freccia del sensore</b> e riprova.</div>
@@ -817,12 +794,6 @@
     ntdirty = false; fatto($('ntgo'));
   };
   // livella
-  $('tema').value = document.documentElement.dataset.tema || 'classico';
-  $('tema').addEventListener('change', () => {
-    const t = $('tema').value;
-    if (t === 'classico') delete document.documentElement.dataset.tema; else document.documentElement.dataset.tema = t;
-    try { localStorage.setItem('osv_tema', t); } catch (_) {}
-  });
   try { const o = localStorage.getItem('osv_or'); if (o !== null) $('lor').selectedIndex = +o; } catch (_) {}
   $('lzero').onclick = () => { if (confirm('Osvaldo è in piano? Imposto lo zero della livella.')) { invia([102]); fatto($('lzero')); } };
   $('lor').addEventListener('change', () => { try { localStorage.setItem('osv_or', $('lor').selectedIndex); } catch (_) {} invia([104, $('lor').selectedIndex]); });
