@@ -23,7 +23,7 @@
 #  - "timer"    (b011a003): lettura/notifica 13 byte [attivo, ora, minuti, temperatura, durata_lo, durata_hi,
 #                notte attiva, ora inizio, min inizio, gradi notte, ora fine, min fine, gradi giorno]
 #  byte 19 bit 4 = ora ricevuta dal telefono (serve al timer), bit 5 = modo aggiornamento acceso
-#  - "storia"   (b011a004): ultime 48 ore della batteria, un punto ogni 5 minuti (in RAM: si perde se manca corrente)
+#  - "storia"   (b011a004): ultimi 7 giorni della batteria, un punto ogni 5 minuti (in RAM: si perde se manca corrente)
 #      il telefono scrive [108, offset_lo, offset_hi] su "comando" e poi legge questa caratteristica:
 #      8 byte di intestazione [n punti (u16), offset (u16), secondi dall'ultimo punto (u16), intervallo s (u16)]
 #      + fino a 60 punti da 4 byte, dal piu' vecchio: SoC % (u8, 255 n.d.), A media x10 (i16, 0x7FFF n.d.),
@@ -279,10 +279,10 @@ globals:
   - id: spegni_at          # millis() a cui spegnere (0 = nessuno spegnimento programmato)
     type: uint32_t
     initial_value: '0'
-  # --- storia batteria 48 ore: 576 punti da 4 byte (SoC, A media x10, V motore) ---
+  # --- storia batteria 7 giorni: 2016 punti da 4 byte (8 KB di RAM) (SoC, A media x10, V motore) ---
   - id: sto_buf
-    type: std::array<uint32_t, 576>
-  - id: sto_n               # punti salvati (max 576)
+    type: std::array<uint32_t, 2016>
+  - id: sto_n               # punti salvati (max 2016)
     type: int
     initial_value: '0'
   - id: sto_head            # prossima posizione da scrivere
@@ -352,7 +352,7 @@ script:
             b.push_back(age & 0xFF); b.push_back(age >> 8);
             b.push_back(300 & 0xFF); b.push_back(300 >> 8);
             for (int i = 0; i < cnt; i++) {
-              uint32_t p = id(sto_buf)[(id(sto_head) - n + off + i + 576) % 576];
+              uint32_t p = id(sto_buf)[(id(sto_head) - n + off + i + 2016) % 2016];
               b.push_back(p & 0xFF); b.push_back((p >> 8) & 0xFF); b.push_back((p >> 16) & 0xFF); b.push_back(p >> 24);
             }
             return b;
@@ -561,8 +561,8 @@ interval:
           uint32_t a16 = conta ? (uint32_t) (uint16_t) (int16_t) std::max(-32000L, std::min(32000L, lroundf(somma / conta * 10))) : 0x7FFF;
           uint32_t v8 = isnan(vm) ? 255 : (uint32_t) std::max(0L, std::min(254L, lroundf((vm - 10.0f) * 20)));
           id(sto_buf)[id(sto_head)] = s8 | (a16 << 8) | (v8 << 24);
-          id(sto_head) = (id(sto_head) + 1) % 576;
-          if (id(sto_n) < 576) id(sto_n)++;
+          id(sto_head) = (id(sto_head) + 1) % 2016;
+          if (id(sto_n) < 2016) id(sto_n)++;
           id(sto_last) = millis();
           somma = 0; conta = 0; giri = 0;
 
