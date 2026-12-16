@@ -159,11 +159,6 @@
         <div class="sub" id="ttg2" style="text-align:right">--</div></div>
     </div>
     <div class="c">
-      <div class="top" style="margin-bottom:4px"><div class="l">Corrente, ultimi 30 minuti</div><span class="sub" id="gr_mm">--</span></div>
-      <svg id="graf" viewBox="0 0 300 90" width="100%" height="90" preserveAspectRatio="none"></svg>
-      <div class="ia-et"><span>-30 min</span><span style="color:var(--ok)">sopra = entra</span><span style="color:var(--blue)">sotto = esce</span><span>adesso</span></div>
-    </div>
-    <div class="c">
       <div class="top" style="margin-bottom:4px"><div class="l">Ultimi 7 giorni</div><span class="sub" id="g48_mm">--</span></div>
       <svg id="graf48" viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="none"></svg>
       <div class="ia-et"><span>-7 g</span><span>-3,5 g</span><span>adesso</span></div>
@@ -510,7 +505,6 @@
       else if (a <= -0.3) chip($(id), '▼ Esce corrente', 'blue');
       else chip($(id), '● Ferma');
     });
-    traccia(a);
     if (isFinite(ttg) && isFinite(w) && w < -5) {
       const fine = new Date(Date.now() + ttg * 60000);
       const gg = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'][fine.getDay()];
@@ -675,33 +669,8 @@
     $('g48_info').textContent = 'Linea = carica %, barre = corrente (sopra entra, sotto esce). ' + (ore < 48 ? 'Dati delle ultime ' + ore + ' ore. ' : ore < 160 ? 'Dati degli ultimi ' + (Math.round(ore / 2.4) / 10).toString().replace('.', ',') + ' giorni. ' : '') + (vm.length ? 'Motore min ' + f(Math.min(...vm), 1, ' V') + '. ' : '') + (connesso ? '' : 'Scaricati ' + new Date(fine).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.');
   }
 
-  // ---------- grafico corrente: punti salvati nel telefono (nessun carico per l'ESP32) ----------
-  let storia = [];
-  try { storia = JSON.parse(localStorage.getItem('osv_a') || '[]'); } catch (_) {}
-  let ultimoPunto = 0;
-  function traccia(a) {
-    const now = Date.now();
-    if (isFinite(a) && now - ultimoPunto >= 10000) {
-      ultimoPunto = now; storia.push([now, Math.round(a * 10) / 10]);
-      try { localStorage.setItem('osv_a', JSON.stringify(storia)); } catch (_) {}
-    }
-    storia = storia.filter((x) => now - x[0] < 1800000);
-    if (curPage !== 'bat') return;
-    const g = $('graf');
-    if (storia.length < 2) { g.innerHTML = '<text x="150" y="50" text-anchor="middle" font-size="11" fill="var(--tx2)">Il grafico si riempie mentre la pagina è aperta</text>'; $('gr_mm').textContent = ''; return; }
-    const vals = storia.map((x) => x[1]), mx = Math.max(2, ...vals.map(Math.abs));
-    const X = (t) => (300 * (1 - (now - t) / 1800000)).toFixed(1), Y = (v) => (45 - v / mx * 40).toFixed(1);
-    const pts = storia.map((x) => X(x[0]) + ',' + Y(x[1])).join(' ');
-    const x0 = X(storia[0][0]), x1 = X(storia[storia.length - 1][0]);
-    g.innerHTML = `<defs><clipPath id="cs"><rect x="0" y="0" width="300" height="45"/></clipPath><clipPath id="cg"><rect x="0" y="45" width="300" height="45"/></clipPath></defs>
-      <polygon points="${x0},45 ${pts} ${x1},45" fill="var(--ok)" opacity=".18" clip-path="url(#cs)"/>
-      <polygon points="${x0},45 ${pts} ${x1},45" fill="var(--blue)" opacity=".18" clip-path="url(#cg)"/>
-      <line x1="0" y1="45" x2="300" y2="45" stroke="var(--tx2)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
-      <polyline points="${pts}" fill="none" stroke="var(--ok)" stroke-width="2" clip-path="url(#cs)" vector-effect="non-scaling-stroke"/>
-      <polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2" clip-path="url(#cg)" vector-effect="non-scaling-stroke"/>`;
-    const mxIn = Math.max(0, ...vals), mxOut = Math.max(0, ...vals.map((v) => -v));
-    $('gr_mm').textContent = 'max ' + (mxIn > 0.3 ? '+' + f(mxIn, 1, '') + ' ' : '') + (mxOut > 0.3 ? '−' + f(mxOut, 1, '') : '') + ' A';
-  }
+  // grafico degli ultimi 30 minuti tolto (c'è quello dei 7 giorni): pulisce i vecchi punti salvati
+  try { localStorage.removeItem('osv_a'); } catch (_) {}
 
   // Osvaldo (Arca 3.9 mansardato su Ducato 230) disegnato a linee dalle foto
   function dietro(col){return `
