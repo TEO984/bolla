@@ -280,6 +280,7 @@
       <div class="row"><span class="l">Ora dell'ESP32</span><span id="i_clk">--</span></div>
       <div class="row"><span class="l">ESP32 acceso da</span><span id="i_up">--</span></div>
       <div class="row"><span class="l">Ultimo riavvio</span><span id="i_rst" style="white-space:normal">--</span></div>
+      <div class="row" id="i_diagr" style="display:none"><span class="l">Riavvii</span><span id="i_diag" style="white-space:normal">--</span></div>
     </div>
     <button class="btn sec" id="i_scol" style="margin-bottom:10px">Scollega</button>
     <div class="c">
@@ -650,7 +651,11 @@
     const r = await chSto.readValue();
     if (!r || r.byteLength < 16 || r.getUint32(0, true) !== 0xFFFFFFFF) return;
     sysInfo = { motivo: r.getUint8(5), avvii: r.getUint16(6, true), up: r.getUint32(8, true), rip: r.getUint16(12, true), buco: r.getUint16(14, true), letto: Date.now() };
-    mostraSistema();
+    if (r.byteLength >= 38) {
+      sysInfo.motivi = []; for (let i = 0; i < 8; i++) sysInfo.motivi.push(r.getUint16(16 + i * 2, true));
+      sysInfo.ultMotivo = r.getUint8(32); sysInfo.ultFase = r.getUint8(33); sysInfo.flag = r.getUint8(34); sysInfo.serie = r.getUint8(35); sysInfo.ultOra = r.getUint32(36, true);
+    }
+    mostraSistema(); disegna48();
   }
   function durata(s) {
     const g = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -662,12 +667,27 @@
     const dal = new Date(Date.now() - up * 1000).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     $('i_up').textContent = durata(up) + ' (dal ' + dal + ')';
     $('i_rst').textContent = (MOTIVI[sysInfo.motivo] || 'altro') + ' · avvii ' + sysInfo.avvii;
+    if (sysInfo.motivi) {
+      const parti = [];
+      sysInfo.motivi.forEach((c, i) => { if (c) parti.push(MOTIVI[i] + ' ' + c); });
+      let t = parti.join(', ') || 'nessuno';
+      if (sysInfo.ultMotivo) {
+        const fasi = []; if (sysInfo.ultFase & 1) fasi.push('salvava lo storico'); if (sysInfo.ultFase & 2) fasi.push('sistemava lo storico'); if (sysInfo.ultFase & 4) fasi.push('era collegato alla stufa');
+        // ora locale salvata come se fosse UTC
+        const o = sysInfo.ultOra > 1600000000 ? new Date(sysInfo.ultOra * 1000).toLocaleString('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'ora non nota';
+        t += '. Ultimo blocco: ' + MOTIVI[sysInfo.ultMotivo] + ', ' + o + (fasi.length ? ', ' + fasi.join(' e ') : '');
+      }
+      if (sysInfo.flag & 1) t += '. MODALITÀ SICURA: 3 blocchi di fila, Wi-Fi di aggiornamento acceso';
+      if (sysInfo.flag & 2) t += '. Storico spento per la prova';
+      $('i_diag').textContent = t; $('i_diagr').style.display = '';
+    }
   }
 
   function disegna48() {
     const g = $('graf48'); if (!g) return;
     const nota = (t) => { g.innerHTML = '<text x="150" y="60" text-anchor="middle" font-size="11" fill="var(--tx2)">' + t + '</text>'; };
     if (connesso && !chSto) { nota('Serve aggiornare l\'ESP32 (Info → Aggiorna firmware)'); $('g48_mm').textContent = ''; $('g48_info').textContent = 'Con il firmware nuovo l\'ESP32 si segna la batteria anche quando il telefono non c\'è.'; return; }
+    if (connesso && sysInfo && (sysInfo.flag & 2)) { nota('Storico spento per la prova sui riavvii'); $('g48_mm').textContent = ''; $('g48_info').textContent = 'Si riaccende quando avremo capito perché l\'ESP32 si riavvia.'; return; }
     if (!sto48 || !sto48.punti || sto48.punti.length < 2) { nota(connesso ? 'Ancora pochi dati: l\'ESP32 salva un punto ogni 5 minuti' : 'Collegati per scaricare gli ultimi 7 giorni'); $('g48_mm').textContent = ''; $('g48_info').textContent = ''; return; }
     const P = sto48.punti, iv = sto48.iv * 1000, fine = sto48.fine, now = Date.now(), SPAN = 168 * 3600000;
     const X = (i) => (300 * (1 - (now - (fine - (P.length - 1 - i) * iv)) / SPAN)).toFixed(1);
