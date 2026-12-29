@@ -49,6 +49,14 @@
   nav div{flex:1;max-width:96px;text-align:center;padding:9px 0 11px;font-size:11px;color:var(--tx2);cursor:pointer}
   nav div.on{color:var(--ok);font-weight:600} nav svg{display:block;margin:0 auto 3px}
   .page{display:none}.page.on{display:block}
+  /* modalita' tablet: schermo largo e alto (tablet in orizzontale) */
+  body.tab{max-width:1400px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;align-items:start;padding:14px 18px 84px}
+  body.tab>.hdr,body.tab>#pg-home,body.tab>#pg-info{grid-column:1 / -1}
+  body.tab>#pg-info{max-width:560px;width:100%;justify-self:center}
+  body.tab.dash>#pg-bat,body.tab.dash>#pg-stufa,body.tab.dash>#pg-lvl{display:block;grid-row:3}
+  body.tab.dash>#pg-bat{grid-column:1} body.tab.dash>#pg-stufa{grid-column:2} body.tab.dash>#pg-lvl{grid-column:3}
+  body.tab #pg-home>*:not(#bleBtn):not(#alert){display:none}
+  body.tab nav div[data-p=bat],body.tab nav div[data-p=stufa],body.tab nav div[data-p=lvl]{display:none}
   .seg{display:flex;background:var(--mute);border-radius:12px;padding:3px;margin-bottom:10px}
   .seg button{flex:1;border:none;background:transparent;color:var(--tx2);font:inherit;font-size:14px;font-weight:500;padding:9px;border-radius:9px;cursor:pointer}
   .seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -203,7 +211,7 @@
     </div>
     <button class="btn" id="pwr" style="background:var(--warn);margin-top:0">Accendi</button>
     <div class="sub" style="text-align:center;margin-top:8px" id="s_det">--</div>
-    <h2 style="margin-top:18px">In camper / fuori</h2>
+    <h2 style="margin-top:18px" id="fu_h2">In camper / fuori</h2>
     <div class="c" id="fu_box">
       <div class="top" style="margin-bottom:8px"><div class="l" style="font-weight:600;color:var(--tx)">Dove siete?</div><span class="chip" id="fu_ch">--</span></div>
       <div class="seg" style="margin:0"><button id="fu_in">In camper</button><button id="fu_out">Fuori</button></div>
@@ -214,7 +222,7 @@
       </div>
       <div class="sub" style="margin-top:6px">Non accende e non spegne mai la stufa: cambia solo la temperatura, se è accesa in modo temperatura.</div>
     </div>
-    <h2 style="margin-top:18px">Timer</h2>
+    <h2 style="margin-top:18px" id="t_h2">Timer</h2>
     <div class="c">
       <div class="top"><div><div class="l">Accensione programmata</div><div class="n" style="font-size:16px" id="t1st">--</div></div><span class="chip" id="t1c">--</span></div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
@@ -298,6 +306,11 @@
       <div class="row"><span class="l">Ultimo riavvio</span><span id="i_rst" style="white-space:normal">--</span></div>
       <div class="row" id="i_diagr" style="display:none"><span class="l">Riavvii</span><span id="i_diag" style="white-space:normal">--</span></div>
     </div>
+    <div class="c" style="display:flex;align-items:center;gap:12px">
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">Schermo sempre acceso</div>
+        <div class="sub" id="wk_st">finché l'app è aperta (utile sul tablet in carica)</div></div>
+      <button class="sbtn" id="wk_btn" style="min-width:74px">--</button>
+    </div>
     <button class="btn sec" id="i_scol" style="margin-bottom:10px">Scollega</button>
     <div class="c">
       <div class="l" style="font-weight:600;color:var(--tx)">Aggiorna firmware</div>
@@ -322,13 +335,17 @@
 
   const $ = (id) => document.getElementById(id);
   let curPage = 'home';
+  const mqTab = window.matchMedia('(min-width: 900px) and (min-height: 560px)');
+  const tabOn = () => mqTab.matches;
   function go(p) {
+    if (tabOn() && (p === 'bat' || p === 'stufa' || p === 'lvl')) p = 'home';
+    document.body.classList.toggle('dash', tabOn() && p === 'home');
     document.querySelectorAll('nav div').forEach((x) => x.classList.toggle('on', x.dataset.p === p));
     document.querySelectorAll('.page').forEach((x) => x.classList.toggle('on', x.id === 'pg-' + p));
     window.scrollTo(0, 0);
     try { history.replaceState(null, '', '#' + p); } catch (_) {}
     curPage = p; render();
-    if (p === 'bat') disegna48();
+    if (p === 'bat' || (p === 'home' && tabOn())) disegna48();
   }
   document.querySelectorAll('nav div').forEach((n) => (n.onclick = () => go(n.dataset.p)));
   document.querySelectorAll('[data-go]').forEach((c) => (c.onclick = () => go(c.dataset.go)));
@@ -950,6 +967,42 @@
     if (!confirm('Accendo il Wi-Fi di aggiornamento per 10 minuti?')) return;
     invia([106]); $('fwst').textContent = 'Wi-Fi in accensione… collegati a esp-bolla-update e apri http://192.168.4.1';
   };
+
+  // ---------- modalita' tablet ----------
+  function sistemaTablet() {
+    const wide = tabOn();
+    document.body.classList.toggle('tab', wide);
+    const lvl = $('pg-lvl'), h = $('fu_h2'), box = $('fu_box');
+    if (wide && h.parentNode !== lvl) { lvl.insertBefore(box, $('lmsg').nextSibling); lvl.insertBefore(h, box); h.style.marginTop = '8px'; }
+    if (!wide && h.parentNode === lvl) { const t = $('t_h2'); t.parentNode.insertBefore(h, t); t.parentNode.insertBefore(box, t); h.style.marginTop = '18px'; }
+    go(curPage);
+  }
+  mqTab.addEventListener ? mqTab.addEventListener('change', sistemaTablet) : mqTab.addListener(sistemaTablet);
+  sistemaTablet();
+  // sul telefono resta in verticale (se Android lo permette all'app installata)
+  try { if (Math.min(screen.width, screen.height) < 600 && screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => {}); } catch (_) {}
+
+  // ---------- schermo sempre acceso (Wake Lock) ----------
+  let wkVoglio = false, wkLock = null;
+  try { const w = localStorage.getItem('osv_wake'); wkVoglio = w === null ? tabOn() : w === '1'; } catch (_) {}
+  function wkMostra() {
+    const b = $('wk_btn');
+    if (!('wakeLock' in navigator)) { b.textContent = 'non va'; b.disabled = true; $('wk_st').textContent = 'Questo browser non lo permette'; return; }
+    b.textContent = wkVoglio ? 'Sì' : 'No';
+    b.style.background = wkVoglio ? 'var(--okbg)' : ''; b.style.color = wkVoglio ? 'var(--ok)' : '';
+  }
+  async function wkPrendi() {
+    if (!wkVoglio || wkLock || document.hidden || !('wakeLock' in navigator)) return;
+    try { wkLock = await navigator.wakeLock.request('screen'); wkLock.addEventListener('release', () => { wkLock = null; }); } catch (_) { wkLock = null; }
+  }
+  $('wk_btn').onclick = () => {
+    wkVoglio = !wkVoglio;
+    try { localStorage.setItem('osv_wake', wkVoglio ? '1' : '0'); } catch (_) {}
+    if (wkVoglio) wkPrendi(); else if (wkLock) { try { wkLock.release(); } catch (_) {} wkLock = null; }
+    wkMostra();
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wkPrendi(); });
+  wkMostra(); wkPrendi();
 
   const startTab = (location.hash || '').slice(1);
   if (['home', 'bat', 'stufa', 'lvl', 'info'].includes(startTab)) go(startTab);
