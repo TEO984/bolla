@@ -121,6 +121,11 @@
         <div class="sub" style="margin-top:6px"><span id="h_v">--</span> · autonomia <span id="h_ttg">--</span></div>
       </div>
     </div>
+<div class="c" id="fu_boxh" style="padding:10px 14px">
+      <div class="top" style="margin-bottom:8px"><div class="l" style="font-weight:600;color:var(--tx)">Dove siete?</div><span class="chip" id="fu_chh">--</span></div>
+      <div class="seg" style="margin:0"><button id="fu_inh">In camper</button><button id="fu_outh">Fuori</button></div>
+      <div class="sub" id="fu_sth" style="margin-top:8px">--</div>
+    </div>
     <div class="g2">
       ${tile('stufa', 'fire', 'warn', 'h_heat', 'Cinebasto')}
       ${tile('bat', 'eng', 'blue', 'h_vm', 'Batteria motore')}
@@ -198,6 +203,17 @@
     </div>
     <button class="btn" id="pwr" style="background:var(--warn);margin-top:0">Accendi</button>
     <div class="sub" style="text-align:center;margin-top:8px" id="s_det">--</div>
+    <h2 style="margin-top:18px">In camper / fuori</h2>
+    <div class="c" id="fu_box">
+      <div class="top" style="margin-bottom:8px"><div class="l" style="font-weight:600;color:var(--tx)">Dove siete?</div><span class="chip" id="fu_ch">--</span></div>
+      <div class="seg" style="margin:0"><button id="fu_in">In camper</button><button id="fu_out">Fuori</button></div>
+      <div class="sub" id="fu_st" style="margin-top:8px">--</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px">
+        <span class="l">Quando siete fuori</span>
+        <select id="fu_t" style="font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)">${Array.from({ length: 18 }, (_, i) => i + 8).map((g) => `<option value="${g}">${g} °C</option>`).join('')}</select>
+      </div>
+      <div class="sub" style="margin-top:6px">Non accende e non spegne mai la stufa: cambia solo la temperatura, se è accesa in modo temperatura.</div>
+    </div>
     <h2 style="margin-top:18px">Timer</h2>
     <div class="c">
       <div class="top"><div><div class="l">Accensione programmata</div><div class="n" style="font-size:16px" id="t1st">--</div></div><span class="chip" id="t1c">--</span></div>
@@ -475,11 +491,32 @@
     timer = { on: dv.getUint8(0) === 1, h: dv.getUint8(1), m: dv.getUint8(2), t: dv.getUint8(3), d: dv.getUint16(4, true) };
     notte = dv.byteLength >= 13 ? { on: dv.getUint8(6) === 1, ih: dv.getUint8(7), im: dv.getUint8(8), tn: dv.getUint8(9),
                                      fh: dv.getUint8(10), fm: dv.getUint8(11), tg: dv.getUint8(12) } : null;
+    fuori = dv.byteLength >= 17 ? { on: dv.getUint8(13) === 1, t: dv.getUint8(14), salvata: dv.getUint8(15), esito: dv.getUint8(16) } : null;
+    fuPend = false;
     render();
   }
 
   // ================= disegno =================
   let pendingMode = null, pendingT = null, t1dirty = false;
+  var fuori = null, fuPend = false;
+  function renderFuori() {
+    const testo = !fuori ? (connesso ? 'Serve il firmware aggiornato' : '--')
+      : fuPend ? 'Comando inviato…'
+      : !fuori.on ? 'Siete in camper. Premendo Fuori la stufa va a ' + fuori.t + ' °C.'
+      : fuori.esito === 0 ? 'Fuori: controllo la stufa…'
+      : fuori.esito === 1 ? 'Fuori: stufa a ' + fuori.t + ' °C, al rientro torna a ' + fuori.salvata + ' °C.'
+      : fuori.esito === 2 ? 'Fuori: la stufa è spenta, non ho cambiato niente.'
+      : fuori.esito === 3 ? 'Fuori: la stufa è in modo livello, non ho cambiato niente.'
+      : 'Fuori: stufa non raggiungibile. Premi di nuovo Fuori per riprovare.';
+    ['', 'h'].forEach((k) => {
+      if (!$('fu_st' + k)) return;
+      $('fu_st' + k).textContent = testo;
+      $('fu_in' + k).classList.toggle('on', !!fuori && !fuori.on);
+      $('fu_out' + k).classList.toggle('on', !!fuori && fuori.on);
+      chip($('fu_ch' + k), !fuori ? '--' : fuori.on ? (fuori.esito === 1 ? fuori.t + ' °C' : 'fuori') : 'in camper', fuori && fuori.on ? 'blue' : '');
+    });
+    if (fuori && document.activeElement !== $('fu_t')) $('fu_t').value = String(fuori.t);
+  }
   function render() {
     if (!u) { $('h_lvlg').innerHTML = homeLvlSvg(0, 0, [0, 0, 0, 0], false, true); return; }
     const soc = u.soc, v = u.v, a = u.a, w = isFinite(v) && isFinite(a) ? v * a : NaN;
@@ -560,6 +597,7 @@
       $('ntgo').textContent = notte.on ? (ntdirty ? 'Salva modifiche' : 'Disattiva modalità notte') : 'Attiva modalità notte';
       $('ntgo').style.background = notte.on && !ntdirty ? 'var(--tx2)' : 'var(--blue)';
     } else { $('ntst').textContent = 'Serve il firmware aggiornato'; chip($('ntc'), '--'); }
+    renderFuori();
     $('clk').textContent = u.ora ? "Ora dell'ESP32: presa dal telefono ✓" : "L'ESP32 non ha ancora l'ora: riapri l'app per dargliela";
     if (pendingMode === null) { $('md_t').classList.toggle('on', !livMode); $('md_l').classList.toggle('on', livMode); }
     $('tset_l').textContent = livMode ? 'livello (1-10)' : 'impostata';
@@ -882,6 +920,15 @@
     invia([105, 1, h, m, +$('t1temp').value, d & 255, d >> 8]);
     t1dirty = false; fatto($('t1go'));
   };
+  // in camper / fuori (lo stato lo tiene l'ESP32)
+  const fuInvia = (out) => {
+    if (!connesso) { alertMsg('Collegati prima a Osvaldo'); return; }
+    if (!fuori) { alertMsg('Serve aggiornare il firmware dell\'ESP32'); return; }
+    fuPend = true; renderFuori();
+    invia([109, out ? 1 : 0, +$('fu_t').value]);
+  };
+  ['', 'h'].forEach((k) => { $('fu_in' + k).onclick = () => fuInvia(false); $('fu_out' + k).onclick = () => fuInvia(true); });
+  $('fu_t').addEventListener('change', () => { if (connesso && fuori) invia([109, fuori.on ? 1 : 0, +$('fu_t').value]); });
   // modalita' notte
   ['nt_i', 'nt_f'].forEach((id) => $(id).addEventListener('input', () => { ntdirty = true; render(); }));
   ['nt_tn', 'nt_tg'].forEach((id) => $(id).addEventListener('change', () => { ntdirty = true; render(); }));
