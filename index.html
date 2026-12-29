@@ -973,8 +973,9 @@
     const wide = tabOn();
     document.body.classList.toggle('tab', wide);
     const lvl = $('pg-lvl'), h = $('fu_h2'), box = $('fu_box');
-    if (wide && h.parentNode !== lvl) { lvl.insertBefore(box, $('lmsg').nextSibling); lvl.insertBefore(h, box); h.style.marginTop = '8px'; }
-    if (!wide && h.parentNode === lvl) { const t = $('t_h2'); t.parentNode.insertBefore(h, t); t.parentNode.insertBefore(box, t); h.style.marginTop = '18px'; }
+    // sul tablet "Dove siete?" sta in cima alla colonna Livella, subito sotto il titolo
+    if (wide && h.parentNode !== lvl) { const t0 = lvl.querySelector('h2'); lvl.insertBefore(box, t0.nextSibling); lvl.insertBefore(h, box); h.style.display = 'none'; }
+    if (!wide && h.parentNode === lvl) { const t = $('t_h2'); t.parentNode.insertBefore(h, t); t.parentNode.insertBefore(box, t); h.style.display = ''; }
     go(curPage);
   }
   mqTab.addEventListener ? mqTab.addEventListener('change', sistemaTablet) : mqTab.addListener(sistemaTablet);
