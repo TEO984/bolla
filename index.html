@@ -127,6 +127,7 @@
         <div class="ia"><i id="h_bar"></i></div>
         <div class="ia-et"><span>◀ esce</span><span>entra ▶</span></div>
         <div class="sub" style="margin-top:6px"><span id="h_v">--</span> · autonomia <span id="h_ttg">--</span></div>
+        <div class="sub" id="h_car" style="display:none;margin-top:4px;font-weight:600;color:var(--ok)"></div>
       </div>
     </div>
 <div class="c" id="fu_boxh" style="padding:10px 14px">
@@ -176,6 +177,12 @@
       <svg id="graf48" viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="none"></svg>
       <div class="ia-et"><span>-7 g</span><span>-3,5 g</span><span>adesso</span></div>
       <div class="sub" id="g48_info" style="margin-top:6px">--</div>
+    </div>
+    <div class="c" id="car_box">
+      <div class="top"><div style="display:flex;align-items:center;gap:10px"><div class="ic ok">${I('<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>', 17)}</div>
+        <div><div class="l">Caricabatterie 220 V</div><div style="font-size:20px;font-weight:700" id="car_n">--</div></div></div>
+        <span class="chip" id="car_c">--</span></div>
+      <div class="sub" id="car_d" style="margin-top:4px">--</div>
     </div>
     <div class="c">
       <div class="top" style="margin-bottom:6px"><div class="l">Energia nella batteria</div><span class="sub" id="ahrem">--</span></div>
@@ -360,6 +367,8 @@
   const CH_CMD = 'b011a002-0e5a-4d1d-9a6e-0a5a1d0b011a';
   const CH_TIMER = 'b011a003-0e5a-4d1d-9a6e-0a5a1d0b011a';
   const CH_STORIA = 'b011a004-0e5a-4d1d-9a6e-0a5a1d0b011a';
+  const CH_CAR = 'b011a005-0e5a-4d1d-9a6e-0a5a1d0b011a';
+  var car = undefined; // undefined = firmware senza caricabatterie, null = niente dati, oggetto = dati
   let device = null, chCmd = null, sessTimer = null, connesso = false, lastData = 0;
   let u = null, timer = null, notte = null, ntdirty = false, meteo = null, voglio = true;
   let lisR = NaN, lisP = NaN, vedR = NaN, vedP = NaN;
@@ -390,6 +399,12 @@
       leggiTimer(await chT.readValue());
     } catch (e) { console.warn('timer', e); }
     try { chSto = await svc.getCharacteristic(CH_STORIA); } catch (e) { chSto = null; }
+    try {
+      const chC = await svc.getCharacteristic(CH_CAR);
+      chC.addEventListener('characteristicvaluechanged', (e) => leggiCar(e.target.value));
+      await chC.startNotifications();
+      leggiCar(await chC.readValue());
+    } catch (e) { car = undefined; }
     connesso = true; statoConn('Online', 'ok'); $('bleBtn').style.display = 'none';
     // ora del telefono (serve al timer) e orientamento della livella
     const ora = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
@@ -419,7 +434,7 @@
   // collega la stufa all'ESP32 finche' l'app e' aperta (rinnovo ogni 2 minuti)
   function sessione() { invia([100]); clearInterval(sessTimer); sessTimer = setInterval(() => invia([100]), 120000); }
   function persa() {
-    clearInterval(stoTimer); chSto = null;
+    clearInterval(stoTimer); chSto = null; car = undefined;
     chCmd = null; connesso = false; clearInterval(sessTimer);
     statoConn('Offline', 'bad'); render();
     if (voglio && device && !document.hidden) setTimeout(() => riprova(), 1500);
@@ -516,6 +531,36 @@
   // ================= disegno =================
   let pendingMode = null, pendingT = null, t1dirty = false;
   var fuori = null, fuPend = false;
+  const CAR_STATI = { 0: 'Spento', 1: 'Bassa potenza', 2: 'Guasto', 3: 'Carica rapida', 4: 'Assorbimento', 5: 'Mantenimento',
+    6: 'Conservazione', 7: 'Equalizzazione', 11: 'Alimentatore', 245: 'Si accende', 246: 'Assorbimento ripetuto', 247: 'Ricondizionamento', 248: 'Protezione batteria' };
+  function leggiCar(dv) {
+    if (!dv || dv.byteLength < 8) return;
+    const v = dv.getUint16(3, true), a = dv.getInt16(5, true);
+    car = { visto: dv.getUint8(0) === 1, stato: dv.getUint8(1), err: dv.getUint8(2),
+      v: v === 0xFFFF ? NaN : v / 100, a: a === 0x7FFF ? NaN : a / 10, eta: dv.getUint8(7) };
+    renderCar();
+  }
+  function renderCar() {
+    const on = connesso && car && car.visto;
+    const nome = on ? (CAR_STATI[car.stato] || ('stato ' + car.stato)) : '';
+    const guasto = on && (car.stato === 2 || (car.err !== 0 && car.err !== 255));
+    $('h_car').style.display = on ? '' : 'none';
+    if (on) {
+      $('h_car').textContent = '🔌 220 V · ' + nome + (isFinite(car.a) && car.stato >= 3 ? ' · ' + f(car.a, 1, ' A') : '') + (guasto ? ' · errore ' + car.err : '');
+      $('h_car').style.color = guasto ? 'var(--bad)' : 'var(--ok)';
+    }
+    if (!connesso) { $('car_n').textContent = '--'; chip($('car_c'), '--'); $('car_d').textContent = 'Collegati per vedere il caricabatterie'; return; }
+    if (car === undefined) { $('car_n').textContent = '--'; chip($('car_c'), '--'); $('car_d').textContent = 'Serve il firmware aggiornato'; return; }
+    if (!on) {
+      $('car_n').textContent = 'Non collegato'; chip($('car_c'), 'niente 220');
+      $('car_d').textContent = car && car.eta < 255 ? 'Ultimo dato ' + Math.round(car.eta / 60) + ' min fa: forse hai staccato la 220.' : 'Quando attacchi la 220 compare qui la carica.';
+      return;
+    }
+    $('car_n').textContent = nome;
+    chip($('car_c'), guasto ? 'errore ' + car.err : car.stato >= 3 && car.stato <= 7 ? 'in carica' : car.stato === 0 ? 'spento' : nome.toLowerCase(), guasto ? 'bad' : car.stato >= 3 ? 'ok' : '');
+    $('car_d').textContent = f(car.a, 1, ' A') + ' · ' + f(car.v, 2, ' V') + (isFinite(car.a) && isFinite(car.v) ? ' · ' + Math.round(car.a * car.v) + ' W' : '')
+      + (car.stato === 5 || car.stato === 6 ? ' · batteria piena, la tiene carica' : car.stato === 3 ? ' · carica a piena corrente' : car.stato === 4 ? ' · quasi piena' : '');
+  }
   function renderFuori() {
     const testo = !fuori ? (connesso ? 'Serve il firmware aggiornato' : '--')
       : fuPend ? 'Comando inviato…'
@@ -535,6 +580,7 @@
     if (fuori && document.activeElement !== $('fu_t')) $('fu_t').value = String(fuori.t);
   }
   function render() {
+    renderCar();
     if (!u) { $('h_lvlg').innerHTML = homeLvlSvg(0, 0, [0, 0, 0, 0], false, true); return; }
     const soc = u.soc, v = u.v, a = u.a, w = isFinite(v) && isFinite(a) ? v * a : NaN;
     // autonomia stimata: Ah rimasti (batteria da 100 Ah) / corrente
